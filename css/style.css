@@ -371,3 +371,14 @@ button.icon-btn { background: none; border: 0; color: var(--muted); }
 .nav-chips.c3 { grid-template-columns: repeat(3, 1fr); }
 .nav-chips.c3 .nav-chip { padding: 9px 8px; gap: 7px; font-size: .86rem; }
 .nav-chips.c3 .nav-chip .ico { width: 18px; height: 18px; flex: none; }
+
+/* Paigutuse joonis */
+.pj-wrap { margin-top: 14px; background: #111; border: 1px solid var(--line); border-radius: 14px; padding: 6px; }
+.pj-svg { display: block; }
+.pj-ava { padding: 10px 12px; margin-bottom: 8px; }
+.pj-ava label { margin-top: 6px; font-size: .78rem; }
+.pj-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.pj-4 input { min-width: 0; padding-left: 8px; padding-right: 8px; }
+.pj-add { display: flex; flex-wrap: wrap; gap: 6px; }
+.pj-leg i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin: 0 3px 0 8px; vertical-align: -1px; }
+.pj-leg .f { background: #e8e2d4; } .pj-leg .c { background: #d9b86a; } .pj-leg .k { background: #e06a5a; }
