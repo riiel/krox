@@ -84,12 +84,71 @@ async function list(el) {
     const blob = await pilt(t.id).catch(() => null);
     if (blob) s.innerHTML = `<img src="${URL.createObjectURL(blob)}" alt="">`;
   });
+  // Pikk vajutus: eelvaade pildi ja andmetega, sõrm lahti → sulgub
+  el.querySelectorAll('.tool-row').forEach((row) => {
+    const t = all.find((x) => row.getAttribute('href').endsWith('/' + x.id));
+    let timer = null, start = null;
+    row.addEventListener('contextmenu', (e) => e.preventDefault());
+    row.addEventListener('pointerdown', (e) => {
+      start = { x: e.clientX, y: e.clientY };
+      timer = setTimeout(() => { timer = null; peek(t); }, 380);
+    });
+    row.addEventListener('pointermove', (e) => {
+      if (timer && start && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 10) { clearTimeout(timer); timer = null; }
+    });
+    const lopp = () => { if (timer) { clearTimeout(timer); timer = null; } };
+    row.addEventListener('pointerup', lopp);
+    row.addEventListener('pointercancel', lopp);
+    row.addEventListener('click', (e) => { if (peekJust) { e.preventDefault(); peekJust = false; } });
+  });
   if ($('csv')) $('csv').onclick = () => {
     const rows = [['Nr', 'Nimetus', 'Tootja', 'Mudel', 'Seerianr', 'Omanik', 'Asukoht', 'Ostetud', 'Hind', 'Märkus']];
     all.forEach((t) => rows.push([t.nr, t.nimi, t.tootja, t.mudel, t.seerianr, t.omanik === 'paarimees' ? 'paarimees' : 'KROX', kohtTekst(t), t.ostetud, t.hind, t.markus]));
     const text = '﻿' + rows.map((r) => r.map((c) => `"${String(c ?? '').replace(/"/g, '""')}"`).join(';')).join('\r\n');
     shareFile(new Blob([text], { type: 'text/csv' }), 'tooriistad.csv');
   };
+}
+
+// ---------- eelvaade (pikk vajutus) ----------
+let peekJust = false;
+async function peek(t) {
+  if (!t) return;
+  peekJust = true;
+  navigator.vibrate?.(15);
+  const w = document.createElement('div');
+  w.className = 'peek-wrap';
+  const rida = (a, b) => (b ? `<div class="peek-r"><span>${a}</span><b>${esc(b)}</b></div>` : '');
+  const viimane = t.ajalugu?.length ? t.ajalugu[t.ajalugu.length - 1] : null;
+  w.innerHTML = `
+    <div class="peek">
+      <div class="peek-img">${ico('mutrivoti')}</div>
+      <div class="peek-b">
+        <div class="peek-t"><b class="tnr">${esc(t.nr)}</b> ${esc(t.nimi)}</div>
+        <div class="peek-k k-${t.asukoht}">${ico(ASUKOHT[t.asukoht]?.ico || 'ladu')} ${esc(kohtTekst(t))}${viimane ? ` <small>alates ${viimane.aeg.split('-').reverse().join('.')}</small>` : ''}</div>
+        ${rida('Tootja / mudel', [t.tootja, t.mudel].filter(Boolean).join(' '))}
+        ${rida('Seerianr', t.seerianr)}
+        ${rida('Omanik', t.omanik === 'paarimees' ? 'Paarimees' : 'KROX')}
+        ${rida('Ostetud', t.ostetud ? t.ostetud.split('-').reverse().join('.') : '')}
+        ${rida('Hind', t.hind ? t.hind + ' €' : '')}
+        ${t.markus ? `<p class="peek-m">${esc(t.markus)}</p>` : ''}
+      </div>
+    </div>`;
+  document.body.append(w);
+  requestAnimationFrame(() => w.classList.add('on'));
+  if (t.pilt) pilt(t.id).then((b) => { if (b) w.querySelector('.peek-img').innerHTML = `<img src="${URL.createObjectURL(b)}" alt="">`; }).catch(() => {});
+  const noScroll = (e) => e.preventDefault();
+  const close = () => {
+    w.remove();
+    window.removeEventListener('pointerup', close, true);
+    window.removeEventListener('touchend', close, true);
+    window.removeEventListener('touchcancel', close, true);
+    document.removeEventListener('touchmove', noScroll);
+    setTimeout(() => (peekJust = false), 400);
+  };
+  window.addEventListener('pointerup', close, true);
+  window.addEventListener('touchend', close, true);
+  window.addEventListener('touchcancel', close, true);
+  document.addEventListener('touchmove', noScroll, { passive: false });
 }
 
 // ---------- vorm ----------
