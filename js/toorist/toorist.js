@@ -64,7 +64,7 @@ async function list(el) {
     </div>
     <div class="nav-list" style="margin-top:10px">
       ${shown.length ? shown.map((t) => `
-        <a class="tool-row" href="#/toorist/t/${t.id}">
+        <a class="tool-row" href="#/toorist/t/${t.id}" draggable="false">
           <span class="thumb" data-pilt="${t.id}">${ico('mutrivoti')}</span>
           <span class="nr-text">
             <span class="t"><b class="tnr">${esc(t.nr)}</b> ${esc(t.nimi)}</span>
@@ -89,6 +89,7 @@ async function list(el) {
     const t = all.find((x) => row.getAttribute('href').endsWith('/' + x.id));
     let timer = null, start = null;
     row.addEventListener('contextmenu', (e) => e.preventDefault());
+    row.addEventListener('dragstart', (e) => e.preventDefault());
     row.addEventListener('pointerdown', (e) => {
       start = { x: e.clientX, y: e.clientY };
       timer = setTimeout(() => { timer = null; peek(t); }, 380);
@@ -98,7 +99,7 @@ async function list(el) {
     });
     const lopp = () => { if (timer) { clearTimeout(timer); timer = null; } };
     row.addEventListener('pointerup', lopp);
-    row.addEventListener('pointercancel', lopp);
+    row.addEventListener('pointercancel', () => { if (!peekOpen) lopp(); });
     row.addEventListener('click', (e) => { if (peekJust) { e.preventDefault(); peekJust = false; } });
   });
   if ($('csv')) $('csv').onclick = () => {
@@ -110,7 +111,7 @@ async function list(el) {
 }
 
 // ---------- eelvaade (pikk vajutus) ----------
-let peekJust = false;
+let peekJust = false, peekOpen = false;
 async function peek(t) {
   if (!t) return;
   peekJust = true;
@@ -136,19 +137,27 @@ async function peek(t) {
   document.body.append(w);
   requestAnimationFrame(() => w.classList.add('on'));
   if (t.pilt) pilt(t.id).then((b) => { if (b) w.querySelector('.peek-img').innerHTML = `<img src="${URL.createObjectURL(b)}" alt="">`; }).catch(() => {});
+  peekOpen = true;
   const noScroll = (e) => e.preventDefault();
-  const close = () => {
+  const ev = [['pointerup', close], ['touchend', close], ['pointerdown', close], ['touchstart', close]];
+  function close(e) {
+    // pointerdown/touchstart sulgevad ainult siis, kui brauser katkestas puudutuse (siis tuleb uus puudutus)
+    if ((e?.type === 'pointerdown' || e?.type === 'touchstart') && !katkes) return;
     w.remove();
-    window.removeEventListener('pointerup', close, true);
-    window.removeEventListener('touchend', close, true);
-    window.removeEventListener('touchcancel', close, true);
+    peekOpen = false;
+    ev.forEach(([n, f]) => window.removeEventListener(n, f, true));
+    window.removeEventListener('pointercancel', onCancel, true);
+    window.removeEventListener('touchcancel', onCancel, true);
     document.removeEventListener('touchmove', noScroll);
     setTimeout(() => (peekJust = false), 400);
-  };
-  window.addEventListener('pointerup', close, true);
-  window.addEventListener('touchend', close, true);
-  window.addEventListener('touchcancel', close, true);
+  }
+  let katkes = false;
+  const onCancel = () => { katkes = true; }; // sõrm on veel all, aga brauser võttis puudutuse üle → sulgeme järgmisel puudutusel
+  ev.forEach(([n, f]) => window.addEventListener(n, f, true));
+  window.addEventListener('pointercancel', onCancel, true);
+  window.addEventListener('touchcancel', onCancel, true);
   document.addEventListener('touchmove', noScroll, { passive: false });
+  w.addEventListener('click', () => close({ type: 'click' }));
 }
 
 // ---------- vorm ----------

@@ -384,8 +384,8 @@ button.icon-btn { background: none; border: 0; color: var(--muted); }
 .pj-leg .f { background: #e8e2d4; } .pj-leg .c { background: #d9b86a; } .pj-leg .k { background: #e06a5a; }
 
 /* Tööriista eelvaade (pikk vajutus) */
-.tool-row { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
-.peek-wrap { position: fixed; inset: 0; z-index: 150; background: rgba(0,0,0,.6); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 20px; opacity: 0; transition: opacity .12s; pointer-events: none; }
+.tool-row { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; -webkit-user-drag: none; }
+.peek-wrap { position: fixed; inset: 0; z-index: 150; background: rgba(0,0,0,.6); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 20px; opacity: 0; transition: opacity .12s; }
 .peek-wrap.on { opacity: 1; }
 .peek { width: 100%; max-width: 420px; background: var(--card); border: 1px solid #4d4228; border-radius: 18px; overflow: hidden; transform: scale(.94); transition: transform .14s; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
 .peek-wrap.on .peek { transform: scale(1); }
