@@ -34,7 +34,7 @@ function view(el) {
   el.innerHTML = `
     <div class="result">
       ${volg < 0
-        ? `<div class="line big"><span>${esc(nimi)} ettemaks</span><b>${eur(-volg)}</b></div>`
+        ? `<div class="line big"><span>${esc(nimi)} ettemaks</span><b style="color:#7fd18b">${eur(-volg)}</b></div>`
         : `<div class="line big"><span>${esc(nimi)} võlgneb</span><b>${eur(volg)}</b></div>`}
     </div>
     <div class="actions" style="margin-top:8px">
