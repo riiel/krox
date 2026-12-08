@@ -9,7 +9,7 @@ const r2 = (x) => Math.round(x * 100) / 100;
 const kp = (s) => (s ? s.split('-').reverse().join('.') : '');
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 
-const load = () => { try { return { nimi: '', ostud: [], ...JSON.parse(localStorage.getItem(KEY)) }; } catch { return { nimi: '', ostud: [] }; } };
+const load = () => { try { return { nimi: '', ostud: [], ettemaks: 0, ...JSON.parse(localStorage.getItem(KEY)) }; } catch { return { nimi: '', ostud: [], ettemaks: 0 }; } };
 const save = (d) => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch { alert('Salvestamine ebaõnnestus'); } };
 
 // Paarimehe osa: Soome = pool; Eesti = (summa ilma KM-ta) / 2, ümardatud üles 5 € kaupa
@@ -26,18 +26,21 @@ function view(el) {
   const d = load();
   const km = n(rates().km) || 24;
   const ostud = [...d.ostud].sort((a, b) => (b.kuupaev + b.id).localeCompare(a.kuupaev + a.id));
-  const volg = r2(d.ostud.reduce((s, o) => s + jaak(o), 0));
+  // võlg miinus ettemaks; negatiivne = paarimehel on ettemaksu
+  const volg = r2(d.ostud.reduce((s, o) => s + jaak(o), 0) - n(d.ettemaks));
   const nimi = d.nimi || 'Paarimees';
   const st = { riik: d.viimaneRiik || 'FI' };
 
   el.innerHTML = `
     <div class="result">
-      <div class="line big"><span>${esc(nimi)} võlgneb</span><b>${eur(volg)}</b></div>
+      ${volg < 0
+        ? `<div class="line big"><span>${esc(nimi)} ettemaks</span><b>${eur(-volg)}</b></div>`
+        : `<div class="line big"><span>${esc(nimi)} võlgneb</span><b>${eur(volg)}</b></div>`}
     </div>
-    ${volg > 0 ? `<div class="actions" style="margin-top:8px">
+    <div class="actions" style="margin-top:8px">
       <button class="btn" id="maksis">${ico('raha')}Maksis…</button>
-      <button class="btn" id="kopeeri">${ico('kopeeri')}Kopeeri kokkuvõte</button>
-    </div>` : ''}
+      ${volg > 0 ? `<button class="btn" id="kopeeri">${ico('kopeeri')}Kopeeri kokkuvõte</button>` : ''}
+    </div>
     <p class="note" id="msg"></p>
 
     <h2>Uus tankimine</h2>
@@ -95,7 +98,11 @@ function view(el) {
   $('lisa').onclick = () => {
     const s = n($('summa').value);
     if (!s) return alert('Lisa summa');
-    d.ostud.push({ id: Date.now().toString(36), kuupaev: $('kuupaev').value || today(), riik: st.riik, summa: s, osa: n($('osa').value), makstud: 0, markus: $('markus').value.trim() });
+    const o = { id: Date.now().toString(36), kuupaev: $('kuupaev').value || today(), riik: st.riik, summa: s, osa: n($('osa').value), makstud: 0, markus: $('markus').value.trim() };
+    // ettemaks katab uue ostu
+    const em = n(d.ettemaks);
+    if (em > 0) { const pay = Math.min(em, o.osa); o.makstud = r2(pay); d.ettemaks = r2(em - pay); }
+    d.ostud.push(o);
     d.viimaneRiik = st.riik;
     save(d); view(el);
   };
@@ -103,7 +110,7 @@ function view(el) {
 
   // makse: jaotab vanimatele maksmata ostudele
   if ($('maksis')) $('maksis').onclick = () => {
-    const v = prompt(`Kui palju ${nimi} maksis? (kogu võlg ${eur(volg).replace(' €', '')} €)`, String(volg).replace('.', ','));
+    const v = prompt(volg > 0 ? `Kui palju ${nimi} maksis? (kogu võlg ${eur(volg).replace(' €', '')} €)` : `Kui palju ${nimi} ette maksis?`, volg > 0 ? String(volg).replace('.', ',') : '');
     if (v == null) return;
     let rest = n(v);
     if (rest <= 0) return;
@@ -113,8 +120,9 @@ function view(el) {
       const pay = Math.min(j, rest);
       o.makstud = r2(n(o.makstud) + pay); rest = r2(rest - pay);
     });
+    if (rest > 0) d.ettemaks = r2(n(d.ettemaks) + rest);
     save(d); view(el);
-    if (rest > 0) alert(`Üle jäi ${eur(rest)} (rohkem kui võlg).`);
+    if (rest > 0) $('msg').textContent = `${eur(rest)} läks ettemaksuks, see arvestatakse järgmistest tankimistest maha.`;
   };
   if ($('kopeeri')) $('kopeeri').onclick = async () => {
     const rows = [...d.ostud].filter((o) => jaak(o) > 0).sort((a, b) => a.kuupaev.localeCompare(b.kuupaev))
