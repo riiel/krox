@@ -139,8 +139,10 @@ function month(el) {
   const in60 = iso(new Date(Date.now() + 60 * 864e5));
   const next = [...all, ...autoRange(t, in60)].filter((e) => e.kuupaev >= t).sort((a, b) => sortKey(a).localeCompare(sortKey(b))).slice(0, 5);
 
+  const homme = iso(new Date(Date.now() + 864e5));
+  const rel = (d) => (d === t ? 'Täna' : d === homme ? 'Homme' : '');
   const card = (e) => `
-    <a class="entry ev" href="#/kalender/e/${e.id}">
+    <a class="entry ev${e.kuupaev === t ? ' ev-today' : ''}" href="#/kalender/e/${e.id}">
       ${ico(icoOf(e), 'gold')}
       <div style="flex:1;min-width:0">
         <div class="entry-top"><b>${esc(e.pealkiri)}</b><span>${e.aeg || ''}</span></div>
@@ -152,9 +154,9 @@ function month(el) {
   el.innerHTML = `
     <div class="month-nav"><button class="btn" id="prev">‹</button><b>${KUUD[m - 1]} ${y}</b><button class="btn" id="next">›</button></div>
     <div class="cal">${['E', 'T', 'K', 'N', 'R', 'L', 'P'].map((d) => `<span class="dow">${d}</span>`).join('')}${cells}</div>
-    <div class="day-head"><h2>${kp(sel)}</h2><a class="btn primary" href="#/kalender/uus?d=${sel}">${ico('lisa')}Lisa</a></div>
+    <div class="day-head"><h2 class="${sel === t ? 'h-today' : ''}">${rel(sel) ? `<span class="pill-today">${rel(sel)}</span>` : ''}${kp(sel)}</h2><a class="btn primary" href="#/kalender/uus?d=${sel}">${ico('lisa')}Lisa</a></div>
     ${dayList.length ? dayList.map(card).join('') : '<p class="note">Sel päeval pole midagi.</p>'}
-    ${next.length ? `<h2>Järgmised</h2>${next.map((e) => card(e).replace('<b>', `<b><span class="ev-date">${kp(e.kuupaev)}</span> `)).join('')}` : ''}
+    ${next.length ? `<h2>Järgmised</h2>${next.map((e) => card(e).replace('<b>', `<b><span class="ev-date${e.kuupaev === t ? ' is-today' : ''}">${rel(e.kuupaev) || kp(e.kuupaev)}</span> `)).join('')}` : ''}
     <h2>Maksutähtajad</h2>
     <div class="card">
       <label class="check"><input type="checkbox" id="s_tsd" ${seaded().tsd ? 'checked' : ''}> TSD (iga kuu 10.)</label>

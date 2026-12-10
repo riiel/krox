@@ -81,7 +81,9 @@ input:focus, select:focus { outline: 2px solid var(--accent); border-color: tran
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 0; font-size: .95rem; }
 .day small { font-size: .65rem; color: var(--accent); font-weight: 700; }
 .day.has { background: #1f1b12; border-color: #4d4228; }
-.day.today span { text-decoration: underline; text-underline-offset: 3px; }
+.day.today { background: var(--accent); border-color: var(--accent); color: #111; font-weight: 800; box-shadow: 0 0 0 3px rgba(196,169,107,.25); }
+.day.today small { color: #111; }
+.day.today.sel { outline: 2px solid #fff; outline-offset: -2px; }
 .day.sel { outline: 2px solid var(--accent); outline-offset: -1px; }
 .day-head { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
 .day-head h2 { margin: 18px 0 10px; }
@@ -400,3 +402,9 @@ button.icon-btn { background: none; border: 0; color: var(--muted); }
 .peek-r { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-top: 1px solid var(--line); font-size: .95rem; }
 .peek-r span { color: var(--muted); }
 .peek-m { margin: 8px 0 0; color: #cfc6b0; font-size: .92rem; }
+
+/* Kalender: täna esile */
+.pill-today { display: inline-block; background: var(--accent); color: #111; font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; margin-right: 8px; vertical-align: 2px; }
+.h-today { color: var(--accent); }
+.ev-date.is-today { background: var(--accent); color: #111; padding: 1px 7px; border-radius: 6px; }
+.entry.ev-today { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
