@@ -20,6 +20,7 @@ import { autoBackup } from './backup.js';
 import paevik from './paevik/paevik.js';
 import lahetus from './lahetus/lahetus.js';
 import kulud from './kulud/kulud.js';
+import kuu from './kuu/kuu.js';
 import kytus from './kytus/kytus.js';
 import ostud from './ostud/ostud.js';
 import toorist from './toorist/toorist.js';
@@ -28,7 +29,7 @@ import pakkumine from './pakkumine/pakkumine.js';
 import kalender, { headerHtml, tulemas } from './kalender/kalender.js';
 
 const tools = [pind, plaadid, paigutus, langus, hydro, tasandus, parkett, varv, vaterpass, palk, tooline, km];
-const all = [paevik, kalender, ostud, toorist, kulud, pakkumine, lahetus, kytus, ...tools, seaded, firma];
+const all = [paevik, kalender, ostud, toorist, kulud, kuu, pakkumine, lahetus, kytus, ...tools, seaded, firma];
 const app = document.getElementById('app');
 
 const row = (t) => `
@@ -41,7 +42,7 @@ const chip = (t) => `<a class="nav-chip" href="#/${t.id}">${ico(t.icon, 'gold')}
 
 function home() {
   app.innerHTML = `
-    <div class="nav-list home">${[paevik, kalender, ostud, toorist, kulud, pakkumine, lahetus, kytus].map(row).join('')}</div>
+    <div class="nav-list home">${[paevik, kalender, ostud, toorist, kulud, kuu, pakkumine, lahetus, kytus].map(row).join('')}</div>
     <h2 class="home-h">Kalkulaatorid</h2>
     <div class="nav-chips c3">${tools.map(chip).join('')}</div>
     <div id="upd"></div>`;

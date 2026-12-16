@@ -47,6 +47,17 @@ function used75(self) {
 }
 const calc = (x) => c.arvuta(x.perioodid, +x.korge, +x.madal, used75(x));
 
+// Ühe kalendrikuu päevarahad kõigist lähetustest (kuu lõpetamise jaoks)
+export function kuuPaevarahad(ym) {
+  return all().reverse().map((x) => {
+    const paevad = calc(x).list.filter((d) => d.d.startsWith(ym));
+    const maarad = {};
+    paevad.forEach((d) => { maarad[d.maar] = (maarad[d.maar] || 0) + 1; });
+    return { id: x.id, nr: x.nr, lahetatav: x.lahetatav, sihtkoht: x.sihtkoht, paevi: paevad.length, kokku: paevad.reduce((s, d) => s + d.maar, 0),
+      maarad: Object.entries(maarad).sort((a, b) => b[0] - a[0]), vahemik: c.vahemikud(paevad.map((d) => ({ algus: d.d, lopp: d.d }))) };
+  }).filter((x) => x.paevi);
+}
+
 // ---------- nimekiri ----------
 function list(el) {
   const items = all();

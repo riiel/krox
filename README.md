@@ -16,3 +16,13 @@ Pärast muutujate lisamist tee Vercelis uus deploy (Deployments → Redeploy).
 
 Tšekid lähevad Meritisse **kinnitamist ootama** (`sendpurchorder`): firma kaardiga makstud ostuarvena,
 oma rahaga makstud kuluaruandena. Tšeki pilt läheb kaasa PDF-ina.
+
+## Kuu lõpetamine
+
+`js/kuu/`: LHV väljavõtte (CSV) võrdlus firma kaardiga tehtud tšekkidega ja kokkuvõte raamatupidajale (`api/raamatupidajale.js`,
+kasutab samu muutujaid `APP_PIN`, `GMAIL_USER`, `GMAIL_APP_PASSWORD`). Pangaread on ainult telefonis (`krox.meta.pank.*`) ja varukoopiasse ei lähe.
+
+## Varukoopia
+
+`KROX varukoopia` kiri sisaldab kõiki andmeid (ka tšekkide andmeid). Iga tšeki pilt saadetakse ainult üks kord, kirjaga `KROX tšekid`.
+Taastamiseks vali korraga viimane varukoopia ja kõik tšekkide failid.

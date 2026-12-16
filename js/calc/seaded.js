@@ -44,7 +44,7 @@ export default {
 
       <h2>Varukoopia</h2>
       <div class="card">
-        ${isNative ? `<p class="note" style="margin-top:0">${ico('kell', 'gold')} <b>Automaatne:</b> kui andmed muutuvad, saadab äpp kord päevas varukoopia (koos tööriistade piltidega) firma Gmaili. Uues telefonis lae kiri „KROX varukoopia“ manus alla ja vajuta siin <b>Taasta failist</b>.</p>
+        ${isNative ? `<p class="note" style="margin-top:0">${ico('kell', 'gold')} <b>Automaatne:</b> kui andmed muutuvad, saadab äpp kord päevas varukoopia (tööpäevik, lähetused, tööriistad, tšekid) firma Gmaili. Iga tšeki pilt läheb teele üks kord, eraldi kirjaga „KROX tšekid“. <b>Ära neid kirju kustuta.</b> Uues telefonis lae alla viimase „KROX varukoopia“ ja kõigi „KROX tšekid“ kirjade manused, vajuta <b>Taasta failist</b> ja vali kõik korraga.</p>
         <p class="note" id="auto">${autoTxt()}</p>` : `<p class="note" style="margin-top:0">Andmed on ainult selles seadmes. Äpis tehakse varukoopia automaatselt.</p>`}
         <div class="actions" style="margin-top:8px">
           ${isNative ? `<button class="btn primary" id="autoNow">${ico('yles')}Saada kohe</button>` : ''}
@@ -117,7 +117,7 @@ export default {
       if (!confirm('Taastamine asendab praegused andmed failis olevatega. Jätkan?')) return;
       try {
         const r = await importFile(files);
-        alert(`Taastatud.${r.andmed ? ` Tööpäevikus on ${r.paevik} kirjet.` : ''}${r.pilte ? ` Pilte: ${r.pilte}.` : ''}`);
+        alert(`Taastatud.${r.andmed ? ` Tööpäevikus on ${r.paevik} kirjet.` : ''}${r.pilte ? ` Tööriistade pilte: ${r.pilte}.` : ''}${r.kulusid ? ` Tšekke: ${r.kulusid}.` : ''}${r.tsekipilte ? ` Tšekipilte: ${r.tsekipilte}.` : ''}${r.piltideta ? ` Pildita tšekke: ${r.piltideta}, vali ka „KROX tšekid“ failid.` : ''}`);
         location.hash = '#/';
       } catch (e) { $('bmsg').textContent = 'Viga: ' + e.message; }
     };

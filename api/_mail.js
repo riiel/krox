@@ -46,7 +46,7 @@ function smtpSend({ host, port, user, pass, from, to, raw }) {
 const enc = (s) => '=?UTF-8?B?' + Buffer.from(String(s), 'utf8').toString('base64') + '?=';
 const wrap76 = (b64) => b64.replace(/.{1,76}/g, '$&\r\n').trimEnd();
 
-function buildMail({ from, to, subject, text, file }) {
+function buildMail({ from, to, subject, text, file, files = file ? [file] : [] }) {
   const b = 'krox' + Date.now().toString(36);
   return [
     `From: KROX OÜ <${from}>`,
@@ -62,12 +62,14 @@ function buildMail({ from, to, subject, text, file }) {
     'Content-Transfer-Encoding: base64',
     '',
     wrap76(Buffer.from(text, 'utf8').toString('base64')),
-    `--${b}`,
-    `Content-Type: ${file.type}; name="${enc(file.name)}"`,
-    'Content-Transfer-Encoding: base64',
-    `Content-Disposition: attachment; filename="${enc(file.name)}"`,
-    '',
-    wrap76(file.base64),
+    ...files.flatMap((f) => [
+      `--${b}`,
+      `Content-Type: ${f.type}; name="${enc(f.name)}"`,
+      'Content-Transfer-Encoding: base64',
+      `Content-Disposition: attachment; filename="${enc(f.name)}"`,
+      '',
+      wrap76(f.base64),
+    ]),
     `--${b}--`,
     '',
   ].join('\r\n');

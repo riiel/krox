@@ -17,6 +17,8 @@ let pending = null; // värskelt pildistatud tšekk, mida pole veel salvestatud
 // Kuhu tšekid saata: 'costpocket' (e-postiga) või 'merit' (vajab Meriti Pro paketti)
 export const siht = () => { try { return localStorage.getItem('krox.tsekid.siht') || 'costpocket'; } catch { return 'costpocket'; } };
 const SIHT = () => (siht() === 'merit' ? { nimi: 'Merit', sees: 'Meritis', kuhu: 'Meritisse' } : { nimi: 'CostPocket', sees: 'CostPocketis', kuhu: 'CostPocketisse' });
+// Varukoopiast taastatud tšekil võib pilt (veel) puududa
+const pildiUrl = (k) => (k.pilt ? URL.createObjectURL(k.pilt) : '');
 const status = (k) => k.merit === 'ok' ? `<span class="tag ok">${k.saadetud || 'Meritis'}</span>`
   : k.merit === 'viga' ? '<span class="tag bad">saatmise viga</span>' : '<span class="tag wait">saatmata</span>';
 
@@ -49,7 +51,7 @@ async function list(el) {
     <div style="margin-top:12px">
     ${items.length ? items.map((k) => `
       <a class="entry kulu" href="#/kulud/k/${k.id}">
-        <img src="${URL.createObjectURL(k.pilt)}" alt="">
+        ${k.pilt ? `<img src="${pildiUrl(k)}" alt="">` : ''}
         <div style="flex:1;min-width:0">
           <div class="entry-top"><b>${esc(k.myyja) || 'Tundmatu'}</b><span>${eur(db.total(k))}</span></div>
           <div class="entry-sub">${kp(k.kuupaev)}${k.objekt ? ' · ' + esc(k.objekt) : ''} · ${k.makseviis === 'isiklik' ? 'oma raha' : 'firma kaart'}</div>
@@ -57,6 +59,7 @@ async function list(el) {
         </div>
       </a>`).join('') : '<p class="note">Selle kuu tšekke pole.</p>'}
     </div>
+    <a class="btn" href="#/kuu/${month}" style="display:block;text-align:center;margin-top:12px">${ico('maks')}Kuu lõpetamine</a>
     ${items.length ? `<button class="btn" id="csv" style="width:100%;margin-top:6px">${ico('alla')}Kuu nimekiri (CSV / Excel)</button>` : ''}`;
 
   const $ = (q) => el.querySelector('#' + q);
@@ -82,17 +85,20 @@ async function list(el) {
     alert(`Saadetud: ${ok}${bad ? `, ebaõnnestus: ${bad} (ava tšekk, et viga näha)` : ''}`);
     list(el);
   };
-  if ($('csv')) $('csv').onclick = () => {
-    const rows = [['Kuupäev', 'Müüja', 'Reg.kood', 'KMKR', 'Kirjeldus', 'Objekt', 'Makseviis', 'Summa', 'KM', 'Saadetud']];
-    items.forEach((k) => rows.push([k.kuupaev, k.myyja, k.regkood, k.kmkr, k.kirjeldus, k.objekt, k.makseviis === 'isiklik' ? 'oma raha' : 'firma kaart',
-      db.total(k).toFixed(2).replace('.', ','), db.kmTotal(k).toFixed(2).replace('.', ','), k.merit === 'ok' ? 'jah' : 'ei']));
-    const text = '﻿' + rows.map((r) => r.map((c) => `"${String(c ?? '').replace(/"/g, '""')}"`).join(';')).join('\r\n');
-    shareFile(new Blob([text], { type: 'text/csv' }), `kulud-${month}.csv`);
-  };
+  if ($('csv')) $('csv').onclick = () => shareFile(new Blob([kuluCsv(items)], { type: 'text/csv' }), `kulud-${month}.csv`);
+}
+
+// Kulude nimekiri Exceli jaoks (kasutab ka „Kuu lõpetamine“)
+export function kuluCsv(items) {
+  const rows = [['Kuupäev', 'Müüja', 'Reg.kood', 'KMKR', 'Kirjeldus', 'Objekt', 'Makseviis', 'Summa', 'KM', 'Saadetud']];
+  items.forEach((k) => rows.push([k.kuupaev, k.myyja, k.regkood, k.kmkr, k.kirjeldus, k.objekt, k.makseviis === 'isiklik' ? 'oma raha' : 'firma kaart',
+    db.total(k).toFixed(2).replace('.', ','), db.kmTotal(k).toFixed(2).replace('.', ','), k.merit === 'ok' ? 'jah' : 'ei']));
+  return db.csvTekst(rows);
 }
 
 async function sendMerit(k) {
   try {
+    if (!k.pilt) throw new Error('tšeki pilt puudub telefonis');
     if (siht() === 'merit') {
       const pdf = await jpegToPdf(k.pilt, k.w, k.h);
       const res = await db.api('merit', { action: 'send', kulu: { ...k, pilt: undefined, failinimi: db.failinimi(k, 'pdf') }, pdf: await toBase64(pdf) });
@@ -119,12 +125,12 @@ async function vorm(el, id) {
     objekt: paevik.objektid().slice(-1)[0] || '', makseviis: 'firma', read: [{ maar: 24, kokku: '', km: '' }], markus: '', merit: '',
   };
   pending = null;
-  const imgUrl = URL.createObjectURL(k.pilt);
+  const imgUrl = pildiUrl(k);
 
   el.innerHTML = `
     <a class="back" href="#/kulud">← Kulud</a>
     <h1>${old ? 'Tšekk' : 'Uus tšekk'}</h1>
-    <img src="${imgUrl}" class="tsekk-pilt" id="pilt" alt="Tšekk" title="Vajuta suurendamiseks">
+    ${imgUrl ? `<img src="${imgUrl}" class="tsekk-pilt" id="pilt" alt="Tšekk" title="Vajuta suurendamiseks">` : '<p class="note">Tšeki pilti pole selles telefonis. Pildi saab tagasi „KROX tšekid“ varukoopia failist.</p>'}
     <p class="note" id="ocr"></p>
     ${k.merit === 'viga' ? `<p class="note" style="color:#ff7a7a">Saatmise viga: ${esc(k.meritViga)}</p>` : ''}
 
@@ -158,7 +164,7 @@ async function vorm(el, id) {
       <button class="btn primary" id="save">${k.merit === 'ok' ? 'Salvesta' : 'Salvesta ja saada ' + SIHT().kuhu}</button>
     </div>
     <div class="actions" style="margin-top:8px">
-      <button class="btn" id="drive">${ico('jaga')}Pilt Drive'i</button>
+      <button class="btn" id="drive" ${imgUrl ? '' : 'disabled'}>${ico('jaga')}Pilt Drive'i</button>
       ${old ? '<button class="btn danger" id="del">Kustuta</button>' : ''}
     </div>
     <p class="note" id="msg">${k.merit === 'ok' ? '✓ Tšekk on saadetud (' + esc(k.saadetud || 'Meritis') + ').' : ''}</p>`;
@@ -217,7 +223,7 @@ async function vorm(el, id) {
   if (old) $('del').onclick = async () => { if (confirm('Kustutan selle tšeki äpist? (saadetud koopia jääb alles)')) { await db.remove(k.id); location.hash = '#/kulud'; } };
 
   drawRows(); tot();
-  $('pilt').onclick = () => zoom(imgUrl);
+  if ($('pilt')) $('pilt').onclick = () => zoom(imgUrl);
 
   // automaatne lugemine uue tšeki puhul
   const loe = async () => {
@@ -245,6 +251,7 @@ export default {
   desc: 'Skanni → CostPocket + Drive',
   render(el, rest = []) {
     if (rest[0] === 'uus') return vorm(el, null);
+    if (rest[0] === 'kuu' && /^\d{4}-\d{2}$/.test(rest[1] || '')) { month = rest[1]; location.replace('#/kulud'); return; }
     if (rest[0] === 'k') return vorm(el, rest[1]);
     list(el);
   },

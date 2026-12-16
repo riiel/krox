@@ -52,3 +52,9 @@ export function failinimi(k, ext) {
   const s = `${k.kuupaev} ${(k.myyja || 'tsekk').replace(/\b(AS|OÜ|OU|Oy|Ab|SIA|UAB)\b/g, '').trim()} ${total(k).toFixed(2).replace('.', ',')}`;
   return s.replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, ' ').trim() + '.' + ext;
 }
+
+// Excelile sobiv CSV; valemina algavad tekstid (=, +, @) tehakse ohutuks
+export const csvTekst = (rows) => '\uFEFF' + rows.map((r) => r.map((c) => {
+  const t = String(c ?? '').replace(/^(?=[=+@\t]|-(?![\d]))/, "'");
+  return `"${t.replace(/"/g, '""')}"`;
+}).join(';')).join('\r\n');
