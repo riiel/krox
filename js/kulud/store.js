@@ -46,7 +46,10 @@ export { n };
 export const r2 = (x) => Math.round(x * 100) / 100;
 export const kmOf = (row) => (row.km !== '' && row.km != null ? n(row.km) : r2(n(row.kokku) * n(row.maar) / (100 + n(row.maar))));
 export const total = (k) => r2(k.read.reduce((s, r) => s + n(r.kokku), 0));
-export const kmTotal = (k) => r2(k.read.reduce((s, r) => s + kmOf(r), 0));
+// Eesti sisendkäibemaks: välismaa (nt Soome) tšeki KM-i Eestis maha ei arvata → 0, see läheb kulusse
+export const valis = (k) => !!k.riik && k.riik !== 'EE';
+export const valisKm = (k) => (valis(k) ? r2(k.read.reduce((s, r) => s + kmOf(r), 0)) : 0);
+export const kmTotal = (k) => (valis(k) ? 0 : r2(k.read.reduce((s, r) => s + kmOf(r), 0)));
 
 export function failinimi(k, ext) {
   const s = `${k.kuupaev} ${(k.myyja || 'tsekk').replace(/\b(AS|OÜ|OU|Oy|Ab|SIA|UAB)\b/g, '').trim()} ${total(k).toFixed(2).replace('.', ',')}`;

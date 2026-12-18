@@ -90,9 +90,9 @@ async function list(el) {
 
 // Kulude nimekiri Exceli jaoks (kasutab ka „Kuu lõpetamine“)
 export function kuluCsv(items) {
-  const rows = [['Kuupäev', 'Müüja', 'Reg.kood', 'KMKR', 'Kirjeldus', 'Objekt', 'Makseviis', 'Summa', 'KM', 'Saadetud']];
-  items.forEach((k) => rows.push([k.kuupaev, k.myyja, k.regkood, k.kmkr, k.kirjeldus, k.objekt, k.makseviis === 'isiklik' ? 'oma raha' : 'firma kaart',
-    db.total(k).toFixed(2).replace('.', ','), db.kmTotal(k).toFixed(2).replace('.', ','), k.merit === 'ok' ? 'jah' : 'ei']));
+  const rows = [['Kuupäev', 'Müüja', 'Reg.kood', 'KMKR', 'Kirjeldus', 'Objekt', 'Makseviis', 'Riik', 'Summa', 'KM (Eesti)', 'Välismaa KM (kulu)', 'Saadetud']];
+  items.forEach((k) => rows.push([k.kuupaev, k.myyja, k.regkood, k.kmkr, k.kirjeldus, k.objekt, k.makseviis === 'isiklik' ? 'oma raha' : 'firma kaart', k.riik || 'EE',
+    db.total(k).toFixed(2).replace('.', ','), db.kmTotal(k).toFixed(2).replace('.', ','), db.valisKm(k).toFixed(2).replace('.', ','), k.merit === 'ok' ? 'jah' : 'ei']));
   return db.csvTekst(rows);
 }
 
@@ -104,7 +104,8 @@ async function sendMerit(k) {
       const res = await db.api('merit', { action: 'send', kulu: { ...k, pilt: undefined, failinimi: db.failinimi(k, 'pdf') }, pdf: await toBase64(pdf) });
       k.meritId = res.result?.BillId || '';
     } else {
-      const info = [k.objekt && `Objekt: ${k.objekt}`, k.makseviis === 'isiklik' ? 'Makstud isiklike vahenditega (kuluaruanne)' : 'Makstud firma kaardiga', k.kirjeldus, k.markus].filter(Boolean).join('\n');
+      const info = [k.objekt && `Objekt: ${k.objekt}`, k.makseviis === 'isiklik' ? 'Makstud isiklike vahenditega (kuluaruanne)' : 'Makstud firma kaardiga',
+          db.valis(k) && `${k.riik === 'FI' ? 'Soome' : 'Välismaa'} tšekk – KM ${db.valisKm(k).toFixed(2).replace('.', ',')} € Eestis maha ei arvata (kulu)`, k.kirjeldus, k.markus].filter(Boolean).join('\n');
       await db.api('costpocket', { failinimi: db.failinimi(k, 'jpg'), base64: await toBase64(k.pilt), tyyp: 'image/jpeg', kirjeldus: info });
     }
     k.merit = 'ok'; k.meritViga = ''; k.saadetud = SIHT().sees;
@@ -137,6 +138,8 @@ async function vorm(el, id) {
     <div class="card">
       <label>Makstud</label>
       <div class="seg" id="mv"><button data-v="firma">${ico('kaart')}Firma kaardiga</button><button data-v="isiklik">${ico('rahakott')}Oma rahaga</button></div>
+      <label>Riik</label>
+      <div class="seg" id="riik"><button data-v="EE">Eesti</button><button data-v="FI">Soome</button><button data-v="X">Muu</button></div>
       <label>Müüja</label><input id="myyja" value="${esc(k.myyja)}" placeholder="nt Bauhof Group AS">
       <div class="row">
         <div><label>Kuupäev</label><input type="date" id="kuupaev" value="${k.kuupaev}"></div>
@@ -175,10 +178,14 @@ async function vorm(el, id) {
   setMv(k.makseviis);
   el.querySelectorAll('#mv button').forEach((b) => (b.onclick = () => setMv(b.dataset.v)));
 
+  function maarad(cur, riik = k.riik || 'EE') {
+    const l = riik === 'FI' ? [25.5, 14, 10, 0] : riik === 'EE' ? [24, 13, 9, 0] : [0];
+    return cur != null && cur !== '' && !l.includes(+cur) ? [...l, +cur] : l;
+  }
   const drawRows = () => {
     $('read').innerHTML = k.read.map((r, i) => `
       <div class="km-row" data-i="${i}">
-        <select data-f="maar">${[24, 13, 9, 0].map((p) => `<option ${+r.maar === p ? 'selected' : ''}>${p}</option>`).join('')}</select>
+        <select data-f="maar">${maarad(r.maar).map((p) => `<option value="${p}" ${+r.maar === p ? 'selected' : ''}>${String(p).replace('.', ',')}</option>`).join('')}</select>
         <input data-f="kokku" inputmode="decimal" placeholder="0,00" value="${esc(String(r.kokku).replace('.', ','))}">
         <input data-f="km" inputmode="decimal" placeholder="auto" value="${esc(String(r.km ?? '').replace('.', ','))}">
         <button class="btn x" data-del="${i}" ${k.read.length < 2 ? 'disabled' : ''}>✕</button>
@@ -189,20 +196,34 @@ async function vorm(el, id) {
     $('read').querySelectorAll('[data-del]').forEach((b) => (b.onclick = () => { k.read.splice(+b.dataset.del, 1); drawRows(); tot(); }));
   };
   const tot = () => {
-    $('tot').innerHTML = `<div class="line"><span>Käibemaks</span><b>${eur(db.kmTotal(k))}</b></div>
-      <div class="line big"><span>Kokku</span><b>${eur(db.total(k))}</b></div>`;
+    $('tot').innerHTML = db.valis(k)
+      ? `<div class="line"><span>Välismaa KM (Eestis maha ei arvata)</span><b>${eur(db.valisKm(k))}</b></div>
+        <div class="line"><span>Eesti sisendkäibemaks</span><b>${eur(0)}</b></div>
+        <div class="line big"><span>Kulu kokku</span><b>${eur(db.total(k))}</b></div>`
+      : `<div class="line"><span>Käibemaks</span><b>${eur(db.kmTotal(k))}</b></div>
+        <div class="line big"><span>Kokku</span><b>${eur(db.total(k))}</b></div>`;
   };
+  const setRiik = (v) => {
+    k.riik = v;
+    el.querySelectorAll('#riik button').forEach((b) => b.classList.toggle('on', b.dataset.v === v));
+    // määrad vastavaks riigile, kui praegune määr selle riigi omade hulka ei kuulu
+    const ok = maarad(null, v);
+    k.read.forEach((r) => { if (!ok.includes(+r.maar)) { r.maar = ok[0]; r.km = ''; } });
+    drawRows(); tot();
+  };
+  el.querySelectorAll('#riik button').forEach((b) => (b.onclick = () => setRiik(b.dataset.v)));
+  el.querySelectorAll('#riik button').forEach((b) => b.classList.toggle('on', b.dataset.v === (k.riik || 'EE')));
   const collect = () => { fields.forEach((f) => (k[f] = $(f).value.trim())); };
   const fill = (o) => {
     fields.forEach((f) => { if (o[f] != null && o[f] !== '') $(f).value = o[f]; });
-    if (o.riik) k.riik = o.riik;
+    if (o.riik) { k.riik = ['EE', 'FI'].includes(o.riik) ? o.riik : 'X'; el.querySelectorAll('#riik button').forEach((b) => b.classList.toggle('on', b.dataset.v === k.riik)); }
     const f2 = (v) => (v === '' || v == null || isNaN(+v) ? '' : (+v).toFixed(2));
     if (Array.isArray(o.km) && o.km.length) k.read = o.km.map((x) => ({ maar: x.maar, kokku: f2(x.kokku), km: f2(x.km) }));
     else if (o.kokku) k.read = [{ maar: 24, kokku: f2(o.kokku), km: '' }];
     drawRows(); tot();
   };
 
-  $('addRow').onclick = () => { k.read.push({ maar: 13, kokku: '', km: '' }); drawRows(); };
+  $('addRow').onclick = () => { k.read.push({ maar: maarad(null)[1] ?? 0, kokku: '', km: '' }); drawRows(); };
   $('drive').onclick = async () => {
     collect();
     const res = await shareFile(k.pilt, db.failinimi(k, 'jpg'));
