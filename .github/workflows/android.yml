@@ -35,6 +35,8 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+          cache: gradle
+          cache-dependency-path: mobile/package.json
 
       - name: Veebifailid äppi
         run: |
@@ -58,7 +60,13 @@ jobs:
 
       - name: Ehita APK
         working-directory: mobile/android
-        run: ./gradlew assembleRelease --no-daemon --stacktrace
+        # Maven Central annab vahel 429 (liiga palju päringuid) → proovime kuni 3 korda
+        run: |
+          for i in 1 2 3; do
+            ./gradlew assembleRelease --no-daemon && exit 0
+            echo "Proovin uuesti ($i)…"; sleep $((i * 60))
+          done
+          exit 1
 
       - name: Allkirjasta
         env:
