@@ -1,3 +1,4 @@
+import { toast } from '../toast.js';
 import { isNative } from '../native.js';
 // Lähetused: nimekiri, vorm, korraldus (PDF allkirjastamiseks) ja raamatupidamise fail
 import { ico } from '../icons.js';
@@ -178,6 +179,7 @@ function vorm(el, id) {
     if (!x.perioodid.length) return alert('Lisa vähemalt üks periood');
     if (!x.lahetatav) return alert('Lisa lähetatava nimi');
     upsert(x);
+    toast('Lähetus salvestatud');
     location.hash = '#/lahetus/vaade/' + x.id;
   };
   if (old) $('del').onclick = () => { if (confirm('Kustutan selle lähetuse?')) { write(KEY, read(KEY, []).filter((y) => y.id !== x.id)); location.hash = '#/lahetus'; } };

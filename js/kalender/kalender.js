@@ -1,3 +1,4 @@
+import { toast } from '../toast.js';
 // Kalender: kohtumised, reisid (laev, buss, lennuk, rong, auto), meeldetuletused, märkmed. Telefoni meeldetuletus läbi Google'i kalendri.
 import { ico } from '../icons.js';
 import { kohtVali } from '../koht.js';
@@ -263,10 +264,11 @@ function vorm(el, id, d) {
     if (e.tyyp !== 'laev') { e.broneering = ''; delete e.transport; }
     if (!e.id) { e.id = Date.now().toString(36); all.push(e); } else all[all.findIndex((x) => x.id === e.id)] = e;
     store(all);
+    toast(old ? 'Sündmus salvestatud' : 'Sündmus lisatud');
     sel = e.kuupaev;
     location.hash = '#/kalender/e/' + e.id;
   };
-  if (old) $('del').onclick = () => { if (confirm('Kustutan selle sündmuse?')) { store(all.filter((x) => x.id !== e.id)); location.hash = '#/kalender'; } };
+  if (old) $('del').onclick = () => { if (confirm('Kustutan selle sündmuse?')) { store(all.filter((x) => x.id !== e.id)); toast('Kustutatud'); location.hash = '#/kalender'; } };
 }
 
 export default {

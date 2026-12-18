@@ -1,3 +1,4 @@
+import { toast } from '../toast.js';
 // Kulud ja tšekid: pildista -> loe automaatselt -> Merit (kinnitamist ootama) + Drive
 import { ico } from '../icons.js';
 import * as db from './store.js';
@@ -112,6 +113,7 @@ async function sendMerit(k) {
   } catch (e) {
     k.merit = 'viga'; k.meritViga = e.message;
     await db.put(k);
+    if (k.merit === 'ok' || !db.pin()) toast('Tšekk salvestatud');
     throw e;
   }
   await db.put(k);
@@ -237,7 +239,7 @@ async function vorm(el, id) {
     await db.put(k);
     if (k.merit !== 'ok' && db.pin()) {
       b.textContent = 'Saadan ' + SIHT().kuhu + '…';
-      try { await sendMerit(k); } catch (e) { b.disabled = false; b.textContent = 'Proovi uuesti saata'; $('msg').innerHTML = `<span style="color:#ff7a7a">Salvestatud, aga ${SIHT().kuhu} saatmine ebaõnnestus: ${esc(e.message)}</span>`; return; }
+      try { await sendMerit(k); toast(`Salvestatud ja saadetud ${SIHT().kuhu}`); } catch (e) { b.disabled = false; b.textContent = 'Proovi uuesti saata'; $('msg').innerHTML = `<span style="color:#ff7a7a">Salvestatud, aga ${SIHT().kuhu} saatmine ebaõnnestus: ${esc(e.message)}</span>`; return; }
     }
     location.hash = '#/kulud';
   };

@@ -1,3 +1,4 @@
+import { toast } from '../toast.js';
 // Kütus pooleks paarimehega: ostud, tema osa, maksed, võlg
 import { ico } from '../icons.js';
 import { eur, rates } from '../util.js';
@@ -105,11 +106,11 @@ function view(el) {
     if (em > 0) { const pay = Math.min(em, o.osa); o.makstud = r2(pay); d.ettemaks = r2(em - pay); }
     d.ostud.push(o);
     d.viimaneRiik = st.riik;
-    save(d); view(el);
+    save(d); view(el); toast(`Tankimine lisatud (tema osa ${eur(o.osa)})`);
   };
   if ($('nulli')) $('nulli').onclick = () => {
     if (!confirm(`Nullin ${nimi} ettemaksu ${eur(n(d.ettemaks))}?`)) return;
-    d.ettemaks = 0; save(d); view(el);
+    d.ettemaks = 0; save(d); view(el); toast('Ettemaks nullitud');
   };
   $('nimi').addEventListener('change', () => { d.nimi = $('nimi').value.trim(); save(d); view(el); });
 
@@ -126,7 +127,7 @@ function view(el) {
       o.makstud = r2(n(o.makstud) + pay); rest = r2(rest - pay);
     });
     if (rest > 0) d.ettemaks = r2(n(d.ettemaks) + rest);
-    save(d); view(el);
+    save(d); view(el); toast(`Makse ${eur(n(v))} kirja pandud`);
     if (rest > 0) $('msg').textContent = `${eur(rest)} läks ettemaksuks, see arvestatakse järgmistest tankimistest maha.`;
   };
   if ($('kopeeri')) $('kopeeri').onclick = async () => {
@@ -155,7 +156,7 @@ function view(el) {
         <div class="actions"><button class="btn primary" data-s="1">Salvesta</button><button class="btn danger" data-x="1">Kustuta</button></div>`;
       row.querySelector('[data-s]').onclick = () => {
         row.querySelectorAll('[data-f]').forEach((i) => { o[i.dataset.f] = ['summa', 'osa', 'makstud'].includes(i.dataset.f) ? n(i.value) : i.value.trim(); });
-        save(d); view(el);
+        save(d); view(el); toast('Salvestatud');
       };
       row.querySelector('[data-x]').onclick = () => { if (confirm('Kustutan selle ostu?')) { d.ostud = d.ostud.filter((x) => x !== o); save(d); view(el); } };
     }));

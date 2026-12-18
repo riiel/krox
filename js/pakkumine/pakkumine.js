@@ -86,6 +86,7 @@ function vorm(el, id) {
     el.innerHTML = `
       <a class="back" href="#/pakkumine">← Hinnapakkumised</a>
       <h1>Pakkumine ${esc(p.nr)}</h1>
+      <p class="note" style="margin-top:-6px">Muudatused salvestuvad ise.</p>
       <datalist id="hpHinnad">${hinnad.map((h) => `<option value="${esc(h)}">`).join('')}</datalist>
 
       <div class="card">

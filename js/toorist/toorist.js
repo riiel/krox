@@ -1,3 +1,4 @@
+import { toast } from '../toast.js';
 import { shareFile } from '../docx.js';
 // Tööriistad: nimekiri numbrite, seerianumbrite, piltide ja asukohtadega
 import { ico } from '../icons.js';
@@ -236,6 +237,7 @@ async function vorm(el, id) {
     const i = l.findIndex((x) => x.id === t.id);
     if (i >= 0) l[i] = t; else l.push(t);
     store(l);
+    toast(`${t.nr} salvestatud`);
     location.hash = '#/toorist';
   };
   if (old) $('del').onclick = async () => {

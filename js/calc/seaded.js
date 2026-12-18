@@ -1,3 +1,4 @@
+import { toast } from '../toast.js';
 // Seaded: varukoopia, maksumäärad
 import { ico } from '../icons.js';
 import { val, rates, save, DEFAULT_RATES } from '../util.js';
@@ -75,7 +76,7 @@ export default {
     const $ = (id) => el.querySelector('#' + id);
 
     $('pin').onfocus = () => { if ($('pin').value === '••••') $('pin').value = ''; };
-    $('savePin').onclick = () => { const v = $('pin').value.trim(); if (v && v !== '••••') { setPin(v); $('pmsg').textContent = 'PIN salvestatud.'; } };
+    $('savePin').onclick = () => { const v = $('pin').value.trim(); if (v && v !== '••••') { setPin(v); $('pmsg').textContent = 'PIN salvestatud.'; toast('PIN salvestatud'); } };
     const sihtNow = () => { try { return localStorage.getItem('krox.tsekid.siht') || 'costpocket'; } catch { return 'costpocket'; } };
     el.querySelectorAll('#siht button').forEach((b) => {
       b.classList.toggle('on', b.dataset.v === sihtNow());

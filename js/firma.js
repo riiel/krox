@@ -1,3 +1,4 @@
+import { toast } from './toast.js';
 // Firma andmed: alati käepärast, puudutus kopeerib, „Jaga kõik“ saadab tervikuna
 import { ico } from './icons.js';
 import { shareText } from './native.js';
@@ -54,7 +55,7 @@ function render(el) {
   if (muuda) {
     $('#salv').onclick = () => {
       const n = {}; el.querySelectorAll('[data-k]').forEach((i) => (n[i.dataset.k] = i.value.trim()));
-      localStorage.setItem(KEY, JSON.stringify(n)); muuda = false; render(el);
+      localStorage.setItem(KEY, JSON.stringify(n)); muuda = false; render(el); toast('Firma andmed salvestatud');
     };
     $('#loobu').onclick = () => { muuda = false; render(el); };
     return;

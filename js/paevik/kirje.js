@@ -1,3 +1,4 @@
+import { toast } from '../toast.js';
 // Tööpäeviku kirje vorm
 import * as db from './store.js';
 import { eur } from '../util.js';
@@ -108,6 +109,7 @@ export default function kirje(el, id, date, done) {
     if (!e.date) return alert('Vali kuupäev');
     e.read = e.read.filter((r) => r.too || r.kogus);
     db.upsert(e);
+    toast('Kirje salvestatud');
     done(e.date);
   };
   if (old) $('del').onclick = () => { if (confirm('Kustutan selle kirje?')) { db.remove(e.id); done(e.date); } };
