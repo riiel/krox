@@ -40,6 +40,7 @@ function view(el) {
     <div class="actions" style="margin-top:8px">
       <button class="btn" id="maksis">${ico('raha')}Maksis…</button>
       ${volg > 0 ? `<button class="btn" id="kopeeri">${ico('kopeeri')}Kopeeri kokkuvõte</button>` : ''}
+      ${n(d.ettemaks) > 0 ? `<button class="btn" id="nulli">${ico('prugi')}Nulli ettemaks</button>` : ''}
     </div>
     <p class="note" id="msg"></p>
 
@@ -105,6 +106,10 @@ function view(el) {
     d.ostud.push(o);
     d.viimaneRiik = st.riik;
     save(d); view(el);
+  };
+  if ($('nulli')) $('nulli').onclick = () => {
+    if (!confirm(`Nullin ${nimi} ettemaksu ${eur(n(d.ettemaks))}?`)) return;
+    d.ettemaks = 0; save(d); view(el);
   };
   $('nimi').addEventListener('change', () => { d.nimi = $('nimi').value.trim(); save(d); view(el); });
 
