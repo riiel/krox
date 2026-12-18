@@ -1,4 +1,4 @@
-// Kalender: kohtumised, laevapiletid, meeldetuletused, märkmed. Telefoni meeldetuletus läbi Google'i kalendri.
+// Kalender: kohtumised, reisid (laev, buss, lennuk, rong, auto), meeldetuletused, märkmed. Telefoni meeldetuletus läbi Google'i kalendri.
 import { ico } from '../icons.js';
 import { kohtVali } from '../koht.js';
 import { isNative } from '../native.js';
@@ -8,11 +8,19 @@ const KUUD = ['jaanuar', 'veebruar', 'märts', 'aprill', 'mai', 'juuni', 'juuli'
 const PAEVAD = ['pühapäev', 'esmaspäev', 'teisipäev', 'kolmapäev', 'neljapäev', 'reede', 'laupäev'];
 const TYYBID = {
   kohtumine: { nimi: 'Kohtumine', ico: 'inimesed' },
-  laev: { nimi: 'Laev', ico: 'laev' },
+  laev: { nimi: 'Reis', ico: 'lennuk' },
   meeldetuletus: { nimi: 'Meeldetuletus', ico: 'kell' },
   markus: { nimi: 'Märkus', ico: 'markus' },
 };
 const MAKS = { ico: 'maks' };
+// Reisi transport (vanad „laev“ sündmused jäävad laevaks)
+const TRANSPORT = {
+  laev: { nimi: 'Laev', ico: 'laev', koht: 'Sadam / terminal', kph: 'nt D-terminal, Tallinn', ph: 'Laev Tallinn → Helsinki' },
+  buss: { nimi: 'Buss', ico: 'buss', koht: 'Bussijaam / peatus', kph: 'nt Tallinna bussijaam', ph: 'Buss Tallinn → Pärnu' },
+  lennuk: { nimi: 'Lennuk', ico: 'lennuk', koht: 'Lennujaam', kph: 'nt Tallinna lennujaam', ph: 'Lend Tallinn → Helsinki' },
+  rong: { nimi: 'Rong', ico: 'rong', koht: 'Raudteejaam', kph: 'nt Balti jaam', ph: 'Rong Tallinn → Pärnu' },
+  auto: { nimi: 'Auto', ico: 'auto', koht: 'Lähtekoht', kph: '', ph: 'Sõit Pärnu → Tallinn' },
+};
 
 // ---------- maksutähtajad (TSD 10., KMD 20.; puhkepäeval järgmine tööpäev) ----------
 const SKEY = 'krox.kalender.seaded';
@@ -53,7 +61,7 @@ function autoRange(fromIso, toIso) {
   }
   return out;
 }
-const icoOf = (e) => (e.tyyp === 'maks' ? MAKS.ico : TYYBID[e.tyyp]?.ico || 'kalender');
+const icoOf = (e) => (e.tyyp === 'maks' ? MAKS.ico : e.tyyp === 'laev' ? TRANSPORT[e.transport || 'laev']?.ico || 'laev' : TYYBID[e.tyyp]?.ico || 'kalender');
 const KUUD_L = ['jaan', 'veebr', 'märts', 'apr', 'mai', 'juuni', 'juuli', 'aug', 'sept', 'okt', 'nov', 'dets'];
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const pad = (n) => String(n).padStart(2, '0');
@@ -204,6 +212,7 @@ function vorm(el, id, d) {
     <a class="back" href="#/kalender">← Kalender</a>
     <h1>${old ? 'Muuda' : 'Uus sündmus'}</h1>
     <div class="seg tyyp" id="tyyp">${Object.entries(TYYBID).map(([k, v]) => `<button data-v="${k}">${ico(v.ico)}<span>${v.nimi}</span></button>`).join('')}</div>
+    <div class="seg tr" id="tr" style="margin-top:8px">${Object.entries(TRANSPORT).map(([k, v]) => `<button data-v="${k}">${ico(v.ico)}<span>${v.nimi}</span></button>`).join('')}</div>
     <div class="card" style="margin-top:12px">
       <label>Pealkiri</label><input id="pealkiri" value="${esc(e.pealkiri)}">
       <div class="row">
@@ -222,17 +231,28 @@ function vorm(el, id, d) {
     <p class="note">${isNative ? 'Äpp tuletab ise meelde: kellaajaga sündmus tund enne, ilma kellaajata sama päeva hommikul kell 8.' : old ? 'Avab Google\'i kalendri, kus saad meeldetuletuse aja valida.' : 'Pärast salvestamist saad sündmuse telefoni kalendrisse lisada, et tuleks meeldetuletus.'}</p>`;
 
   const $ = (q) => el.querySelector('#' + q);
-  const PH = { kohtumine: 'nt Kohtumine kliendiga', laev: 'nt Laev Tallinn → Helsinki', meeldetuletus: 'nt Maksa kütusearve', markus: 'nt Helistada plaatijale' };
+  const PH = { kohtumine: 'nt Kohtumine kliendiga', meeldetuletus: 'nt Maksa kütusearve', markus: 'nt Helistada plaatijale' };
+  const vaikimisi = Object.values(TRANSPORT).map((t) => t.ph);
+  const setTr = (v) => {
+    e.transport = v;
+    const t = TRANSPORT[v];
+    el.querySelectorAll('#tr button').forEach((b) => b.classList.toggle('on', b.dataset.v === v));
+    $('kohtL').textContent = t.koht;
+    $('koht').placeholder = t.kph;
+    $('pealkiri').placeholder = 'nt ' + t.ph;
+    if (!$('pealkiri').value || vaikimisi.includes($('pealkiri').value)) $('pealkiri').value = t.ph;
+  };
   const setT = (v) => {
     e.tyyp = v;
     el.querySelectorAll('#tyyp button').forEach((b) => b.classList.toggle('on', b.dataset.v === v));
-    $('pealkiri').placeholder = PH[v];
-    $('bronBox').style.display = v === 'laev' ? '' : 'none';
-    $('kohtL').textContent = v === 'laev' ? 'Sadam / terminal' : 'Koht';
-    $('koht').placeholder = v === 'laev' ? 'nt D-terminal, Tallinn' : '';
-    if (v === 'laev' && !$('pealkiri').value) $('pealkiri').value = 'Laev Tallinn → Helsinki';
+    const reis = v === 'laev';
+    $('tr').style.display = reis ? '' : 'none';
+    $('bronBox').style.display = reis ? '' : 'none';
+    if (reis) setTr(e.transport || 'laev');
+    else { $('pealkiri').placeholder = PH[v]; $('kohtL').textContent = 'Koht'; $('koht').placeholder = ''; }
   };
   el.querySelectorAll('#tyyp button').forEach((b) => (b.onclick = () => setT(b.dataset.v)));
+  el.querySelectorAll('#tr button').forEach((b) => (b.onclick = () => setTr(b.dataset.v)));
   setT(e.tyyp);
   kohtVali($('koht'), [...all].sort((a, b) => sortKey(b).localeCompare(sortKey(a))).map((x) => x.koht));
 
@@ -240,7 +260,7 @@ function vorm(el, id, d) {
     ['pealkiri', 'kuupaev', 'aeg', 'koht', 'broneering', 'markmed'].forEach((k) => (e[k] = $(k).value.trim()));
     if (!e.pealkiri) return alert('Lisa pealkiri');
     if (!e.kuupaev) return alert('Vali kuupäev');
-    if (e.tyyp !== 'laev') e.broneering = '';
+    if (e.tyyp !== 'laev') { e.broneering = ''; delete e.transport; }
     if (!e.id) { e.id = Date.now().toString(36); all.push(e); } else all[all.findIndex((x) => x.id === e.id)] = e;
     store(all);
     sel = e.kuupaev;
@@ -253,7 +273,7 @@ export default {
   id: 'kalender',
   icon: 'kalender',
   title: 'Kalender',
-  desc: 'Kohtumised, laevad, meeldetuletused',
+  desc: 'Kohtumised, reisid, meeldetuletused',
   render(el, rest = [], q = {}) {
     if (rest[0] === 'uus') return vorm(el, null, q.d);
     if (rest[0] === 'e') return rest[1]?.startsWith('auto-') ? autoView(el, rest[1]) : vorm(el, rest[1]);

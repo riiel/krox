@@ -418,3 +418,5 @@ button.icon-btn { background: none; border: 0; color: var(--muted); }
 .kuu-plokk summary::-webkit-details-marker { display: none; }
 .kuu-plokk summary b { color: var(--accent); }
 .kuu-eel { margin-top: 12px; } .kuu-eel summary { color: var(--accent); cursor: pointer; padding: 6px 0; }
+.seg.tr button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 2px; font-size: .75rem; }
+.seg.tr button .ico { width: 20px; height: 20px; margin: 0; }
