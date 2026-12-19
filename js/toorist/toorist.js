@@ -205,7 +205,8 @@ async function vorm(el, id) {
       <button class="btn primary" id="save">Salvesta</button>
       ${old ? '<button class="btn danger" id="del">Kustuta</button>' : ''}
     </div>
-    ${old?.ajalugu?.length ? `<h2>Liikumised</h2><div class="card hist">${old.ajalugu.slice(-8).reverse().map((h) => `<div><span>${h.aeg.split('-').reverse().join('.')}</span> ${esc(h.koht)}</div>`).join('')}</div>` : ''}`;
+    ${old?.ajalugu?.length ? `<h2>Liikumised (${old.ajalugu.length})</h2><div class="card hist">${[...old.ajalugu].reverse().map((h, i) => `<div${i >= 8 ? ' class="vana" hidden' : ''}><span>${h.aeg.split('-').reverse().join('.')}</span> ${esc(h.koht)}</div>`).join('')}
+      ${old.ajalugu.length > 8 ? `<button class="btn small" id="koik" style="margin-top:8px">Näita kõiki (${old.ajalugu.length})</button>` : ''}</div>` : ''}`;
 
   const $ = (x) => el.querySelector('#' + x);
   $('omanik').value = t.omanik;
@@ -226,6 +227,7 @@ async function vorm(el, id) {
     showImg(newBlob);
   };
 
+  if ($('koik')) $('koik').onclick = () => { el.querySelectorAll('.hist .vana').forEach((d) => (d.hidden = false)); $('koik').remove(); };
   $('save').onclick = async () => {
     const prevKoht = old ? kohtTekst(old) : '';
     ['nr', 'nimi', 'tootja', 'mudel', 'seerianr', 'ostetud', 'hind', 'markus', 'kohtLisa', 'omanik'].forEach((k) => (t[k] = $(k).value.trim()));
