@@ -439,3 +439,6 @@ button.icon-btn { background: none; border: 0; color: var(--muted); }
 .qr-x { position: absolute; top: 18px; right: 18px; width: 48px; height: 48px; border-radius: 50%; border: 1px solid #444; background: rgba(20,20,20,.8); color: #fff; font-size: 20px; }
 .silt-eel { background: #2a2a2e; border-radius: 12px; padding: 14px; }
 .silt-eel canvas { display: block; border-radius: 10px; }
+.tool-photo #ph { position: relative; }
+.photo-new { position: absolute; right: 10px; bottom: 10px; display: flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 999px; border: 1px solid #444; background: rgba(15,15,15,.85); color: #fff; font: inherit; font-size: .85rem; font-weight: 600; }
+.photo-new .ico { width: 16px !important; height: 16px !important; margin: 0; }

@@ -251,7 +251,13 @@ async function vorm(el, id) {
   el.querySelectorAll('#ak button').forEach((b) => (b.onclick = () => setAk(b.dataset.v)));
   setAk(t.asukoht);
 
-  const showImg = (blob) => { const u = URL.createObjectURL(blob); $('ph').innerHTML = `<img src="${u}" alt="" style="cursor:zoom-in">`; $('ph').querySelector('img').onclick = () => zoom(u); };
+  const showImg = (blob) => {
+    const u = URL.createObjectURL(blob);
+    $('ph').innerHTML = `<img src="${u}" alt="" style="cursor:zoom-in"><button type="button" class="photo-new">${ico('kaamera')}Uus pilt</button>`;
+    // pildi puudutus suurendab (mitte ei ava kaamerat); kaamera avaneb nupust
+    $('ph').querySelector('img').onclick = (e) => { e.preventDefault(); e.stopPropagation(); zoom(u); };
+    $('ph').querySelector('.photo-new').onclick = (e) => { e.preventDefault(); e.stopPropagation(); $('file').click(); };
+  };
   if (t.pilt) pilt(t.id).then((b) => b && showImg(b)).catch(() => {});
   $('file').onchange = async () => {
     const f = $('file').files[0]; if (!f) return;
