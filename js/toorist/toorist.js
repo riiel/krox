@@ -197,10 +197,10 @@ async function vorm(el, id) {
   el.innerHTML = `
     <a class="back" href="#/toorist">← Tööriistad</a>
     <h1>${old ? esc(t.nr) + ' ' + esc(t.nimi) : 'Uus tööriist'}</h1>
-    <label class="tool-photo" id="photo">
+    <div class="tool-photo" id="photo">
       <span id="ph">${ico('kaamera')}<small>Pildista tööriist ja seerianumbri silt</small></span>
       <input type="file" id="file" accept="image/*" capture="environment" hidden>
-    </label>
+    </div>
 
     <h2>Kus on?</h2>
     <div class="koht-grid" id="ak">${Object.entries(ASUKOHT).map(([k, v]) => `<button data-v="${k}">${ico(v.ico)}<span>${v.nimi}</span></button>`).join('')}</div>
@@ -259,6 +259,8 @@ async function vorm(el, id) {
     $('ph').querySelector('.photo-new').onclick = (e) => { e.preventDefault(); e.stopPropagation(); $('file').click(); };
   };
   if (t.pilt) pilt(t.id).then((b) => b && showImg(b)).catch(() => {});
+  // tühjal alal avab kaamera; kui pilt on olemas, avab kaamera ainult „Uus pilt“ nupp
+  $('photo').onclick = () => { if (!$('ph').querySelector('img')) $('file').click(); };
   $('file').onchange = async () => {
     const f = $('file').files[0]; if (!f) return;
     newBlob = (await compress(f, 1200, 0.8)).blob;
