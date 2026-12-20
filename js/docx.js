@@ -1,4 +1,4 @@
-import { isNative, shareNative } from './native.js';
+import { isNative, shareNative, shareNativeMany } from './native.js';
 // Väike .docx generaator ilma lisateekideta (ZIP "store" režiimis + WordprocessingML)
 
 // ---- ZIP ----
@@ -79,5 +79,14 @@ export async function shareFile(blob, name) {
   } catch (e) { if (e.name === 'AbortError') return 'cancel'; }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(file); a.download = name; a.click();
+  return 'downloaded';
+}
+
+export async function shareFiles(list) {
+  if (list.length === 1) return shareFile(list[0].blob, list[0].name);
+  if (isNative) return shareNativeMany(list);
+  const files = list.map(({ blob, name }) => new File([blob], name, { type: blob.type }));
+  try { if (navigator.canShare?.({ files })) { await navigator.share({ files }); return 'shared'; } } catch (e) { if (e.name === 'AbortError') return 'cancel'; }
+  files.forEach((f) => { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); });
   return 'downloaded';
 }

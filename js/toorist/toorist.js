@@ -1,5 +1,7 @@
 import { toast } from '../toast.js';
-import { shareFile } from '../docx.js';
+import { shareFile, shareFiles } from '../docx.js';
+import { eelvaade, printPng } from './silt.js';
+import { skanni } from './skann.js';
 // Tööriistad: nimekiri numbrite, seerianumbrite, piltide ja asukohtadega
 import { ico } from '../icons.js';
 import { compress } from '../kulud/pilt.js';
@@ -57,7 +59,10 @@ async function list(el) {
   const cnt = (k) => all.filter((t) => t.asukoht === k).length;
 
   el.innerHTML = `
-    <a class="btn primary" href="#/toorist/uus" style="display:block;text-align:center;padding:14px">${ico('lisa')}Lisa tööriist</a>
+    <div class="row" style="grid-template-columns: 1fr auto; align-items: stretch">
+      <a class="btn primary" href="#/toorist/uus" style="display:block;text-align:center;padding:14px">${ico('lisa')}Lisa tööriist</a>
+      <button class="btn" id="skann" style="padding:0 18px">${ico('qr')}Skanni</button>
+    </div>
     <input id="otsi" placeholder="Otsi: nr, nimi, mudel, seerianr…" value="${esc(otsi)}" style="margin-top:12px">
     <div class="chips">
       <button data-f="koik" class="${filter === 'koik' ? 'on' : ''}">Kõik ${all.length}</button>
@@ -74,7 +79,8 @@ async function list(el) {
           <span class="koht k-${t.asukoht}">${ico(ASUKOHT[t.asukoht]?.ico || 'ladu')}</span>
         </a>`).join('') : `<p class="note" style="padding:12px 14px">${all.length ? 'Midagi ei leitud.' : 'Tööriistu pole veel. Vajuta „Lisa tööriist“.'}</p>`}
     </div>
-    ${all.length ? `<button class="btn" id="csv" style="width:100%;margin-top:12px">${ico('alla')}Nimekiri (CSV / Excel, kindlustusele)</button>` : ''}`;
+    ${all.length ? `<button class="btn" id="csv" style="width:100%;margin-top:12px">${ico('alla')}Nimekiri (CSV / Excel, kindlustusele)</button>
+      <button class="btn" id="sildid" style="width:100%;margin-top:8px">${ico('qr')}Sildid printimiseks (${shown.length} tk)</button>` : ''}`;
 
   const $ = (x) => el.querySelector('#' + x);
   $('otsi').addEventListener('input', () => { otsi = $('otsi').value; const pos = $('otsi').selectionStart; list(el).then(() => { $('otsi').focus(); $('otsi').setSelectionRange(pos, pos); }); });
@@ -103,6 +109,19 @@ async function list(el) {
     row.addEventListener('pointercancel', () => { if (!peekOpen) lopp(); });
     row.addEventListener('click', (e) => { if (peekJust) { e.preventDefault(); peekJust = false; } });
   });
+  $('skann').onclick = () => skanni((tekst) => {
+    const nr = (tekst.match(/KROX-\d+/i) || [])[0];
+    const t = nr && load().find((x) => String(x.nr).toUpperCase() === nr.toUpperCase());
+    if (!t) return false;
+    toast(`${t.nr} ${t.nimi} – vali uus asukoht`);
+    location.hash = '#/toorist/t/' + t.id;
+    return true;
+  });
+  if ($('sildid')) $('sildid').onclick = async () => {
+    const b = $('sildid'); b.disabled = true; b.textContent = 'Teen silte…';
+    try { await shareFiles(await Promise.all(shown.map(async (t) => ({ blob: await printPng(t), name: `silt-${t.nr}.png` })))); }
+    finally { list(el); }
+  };
   if ($('csv')) $('csv').onclick = () => {
     const rows = [['Nr', 'Nimetus', 'Tootja', 'Mudel', 'Seerianr', 'Omanik', 'Asukoht', 'Ostetud', 'Hind', 'Märkus']];
     all.forEach((t) => rows.push([t.nr, t.nimi, t.tootja, t.mudel, t.seerianr, t.omanik === 'paarimees' ? 'paarimees' : 'KROX', kohtTekst(t), t.ostetud, t.hind, t.markus]));
@@ -212,6 +231,12 @@ async function vorm(el, id) {
       <button class="btn primary" id="save">Salvesta</button>
       ${old ? '<button class="btn danger" id="del">Kustuta</button>' : ''}
     </div>
+    ${old ? `<h2>Silt</h2>
+    <div class="card silt-card">
+      <div id="siltEel" class="silt-eel"></div>
+      <button class="btn" id="siltPrint" style="width:100%;margin-top:10px">${ico('jaga')}Saada printerisse (pilt)</button>
+      <p class="note">Pilt on must valgel – printer prindib selle teibi värviga (nt kuldne mustal TZe-354). Vali jagamisel Brotheri äpp.</p>
+    </div>` : ''}
     ${old?.ajalugu?.length ? `<h2>Liikumised (${old.ajalugu.length})</h2><div class="card hist">${[...old.ajalugu].reverse().map((h, i) => `<div${i >= 8 ? ' class="vana" hidden' : ''}><span>${h.aeg.split('-').reverse().join('.')}</span> ${esc(h.koht)}</div>`).join('')}
       ${old.ajalugu.length > 8 ? `<button class="btn small" id="koik" style="margin-top:8px">Näita kõiki (${old.ajalugu.length})</button>` : ''}</div>` : ''}`;
 
@@ -234,6 +259,10 @@ async function vorm(el, id) {
     showImg(newBlob);
   };
 
+  if (old) {
+    eelvaade(old).then((c) => { c.style.width = '100%'; c.style.height = 'auto'; $('siltEel').append(c); });
+    $('siltPrint').onclick = async () => shareFile(await printPng(old), `silt-${old.nr}.png`);
+  }
   if ($('koik')) $('koik').onclick = () => { el.querySelectorAll('.hist .vana').forEach((d) => (d.hidden = false)); $('koik').remove(); };
   $('save').onclick = async () => {
     const prevKoht = old ? kohtTekst(old) : '';

@@ -430,3 +430,12 @@ button.icon-btn { background: none; border: 0; color: var(--muted); }
 .toast.on { opacity: 1; transform: translate(-50%, 0); }
 .peek-wrap, .peek-wrap * { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .peek-img img { pointer-events: none; -webkit-user-drag: none; }
+
+/* QR-skanner ja silt */
+.qr-wrap { position: fixed; inset: 0; z-index: 250; background: #000; display: flex; align-items: center; justify-content: center; }
+.qr-wrap video { width: 100%; height: 100%; object-fit: cover; }
+.qr-frame { position: absolute; width: 64vmin; height: 64vmin; border: 3px solid #d4af37; border-radius: 18px; box-shadow: 0 0 0 9999px rgba(0,0,0,.45); }
+.qr-hint { position: absolute; bottom: 12%; left: 0; right: 0; text-align: center; color: #fff; font-weight: 600; text-shadow: 0 1px 4px #000; padding: 0 20px; }
+.qr-x { position: absolute; top: 18px; right: 18px; width: 48px; height: 48px; border-radius: 50%; border: 1px solid #444; background: rgba(20,20,20,.8); color: #fff; font-size: 20px; }
+.silt-eel { background: #2a2a2e; border-radius: 12px; padding: 14px; }
+.silt-eel canvas { display: block; border-radius: 10px; }

@@ -31,6 +31,17 @@ export async function shareNative(blob, name) {
   }
 }
 
+// Mitu faili korraga
+export async function shareNativeMany(list) {
+  const uris = [];
+  for (const { blob, name } of list) {
+    const safe = name.replace(/[\/\\:*?"<>|]/g, '_');
+    uris.push((await plugin('Filesystem').writeFile({ path: safe, data: await blobToB64(blob), directory: 'CACHE' })).uri);
+  }
+  try { await plugin('Share').share({ files: uris, dialogTitle: 'Saada / prindi' }); return 'shared'; }
+  catch (e) { if (/cancel/i.test(String(e?.message || e))) return 'cancel'; throw e; }
+}
+
 // Teksti jagamine (WhatsApp, SMS, e-post); kui ei saa, kopeerib
 export async function shareText(text) {
   try {
