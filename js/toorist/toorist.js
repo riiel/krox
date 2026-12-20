@@ -139,6 +139,10 @@ async function peek(t) {
   requestAnimationFrame(() => w.classList.add('on'));
   if (t.pilt) pilt(t.id).then((b) => { if (b) w.querySelector('.peek-img').innerHTML = `<img src="${URL.createObjectURL(b)}" alt="">`; }).catch(() => {});
   peekOpen = true;
+  window.getSelection?.()?.removeAllRanges();
+  const noSel = (e) => e.preventDefault();
+  document.addEventListener('selectstart', noSel, true);
+  document.addEventListener('contextmenu', noSel, true);
   const noScroll = (e) => e.preventDefault();
   const ev = [['pointerup', close], ['touchend', close], ['pointerdown', close], ['touchstart', close]];
   function close(e) {
@@ -150,6 +154,9 @@ async function peek(t) {
     window.removeEventListener('pointercancel', onCancel, true);
     window.removeEventListener('touchcancel', onCancel, true);
     document.removeEventListener('touchmove', noScroll);
+    document.removeEventListener('selectstart', noSel, true);
+    document.removeEventListener('contextmenu', noSel, true);
+    window.getSelection?.()?.removeAllRanges();
     setTimeout(() => (peekJust = false), 400);
   }
   let katkes = false;
