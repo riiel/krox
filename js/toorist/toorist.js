@@ -2,6 +2,7 @@ import { toast } from '../toast.js';
 import { shareFile, shareFiles } from '../docx.js';
 import { eelvaade, printPng, teip, setTeip } from './silt.js';
 import { skanni } from './skann.js';
+import { isNative, saveToPhone } from '../native.js';
 // Tööriistad: nimekiri numbrite, seerianumbrite, piltide ja asukohtadega
 import { ico } from '../icons.js';
 import { compress } from '../kulud/pilt.js';
@@ -119,7 +120,11 @@ async function list(el) {
   });
   if ($('sildid')) $('sildid').onclick = async () => {
     const b = $('sildid'); b.disabled = true; b.textContent = 'Teen silte…';
-    try { await shareFiles(await Promise.all(shown.map(async (t) => ({ blob: await printPng(t), name: `silt-${t.nr}.png` })))); }
+    try {
+      const failid = await Promise.all(shown.map(async (t) => ({ blob: await printPng(t), name: `silt-${t.nr}.png` })));
+      if (isNative) { const k = await saveToPhone(failid); toast(`${failid.length} silti salvestatud: ${k}`); }
+      else await shareFiles(failid);
+    } catch (e) { toast('Ei õnnestunud: ' + (e.message || e), 'err'); }
     finally { list(el); }
   };
   if ($('csv')) $('csv').onclick = () => {
@@ -235,8 +240,11 @@ async function vorm(el, id) {
     <div class="card silt-card">
       <div class="seg" id="teip" style="margin-bottom:10px"><button data-v="valge">Valge teip</button><button data-v="kuld">Kuldne mustal</button></div>
       <div id="siltEel" class="silt-eel"></div>
-      <button class="btn" id="siltPrint" style="width:100%;margin-top:10px">${ico('jaga')}Saada printerisse (pilt)</button>
-      <p class="note">Printerisse läheb alati must-valge pilt – printer prindib selle teibi värviga. Vali jagamisel Brotheri äpp (P-touch Design&amp;Print 2).</p>
+      <div class="actions" style="margin-top:10px">
+        <button class="btn primary" id="siltSave">${ico('alla')}Salvesta telefoni</button>
+        <button class="btn" id="siltPrint">${ico('jaga')}Jaga</button>
+      </div>
+      <p class="note">Silt salvestub kausta <b>Documents/KROX-sildid</b>. Brotheri äpis (P-touch Design&amp;Print 2) lisa sildile <b>pilt</b> ja vali see sealt / galeriist. Printer prindib musta osa teibi värviga.</p>
     </div>` : ''}
     ${old?.ajalugu?.length ? `<h2>Liikumised (${old.ajalugu.length})</h2><div class="card hist">${[...old.ajalugu].reverse().map((h, i) => `<div${i >= 8 ? ' class="vana" hidden' : ''}><span>${h.aeg.split('-').reverse().join('.')}</span> ${esc(h.koht)}</div>`).join('')}
       ${old.ajalugu.length > 8 ? `<button class="btn small" id="koik" style="margin-top:8px">Näita kõiki (${old.ajalugu.length})</button>` : ''}</div>` : ''}`;
@@ -276,6 +284,12 @@ async function vorm(el, id) {
     });
     naita();
     $('siltPrint').onclick = async () => shareFile(await printPng(old), `silt-${old.nr}.png`);
+    $('siltSave').onclick = async () => {
+      const blob = await printPng(old), name = `silt-${old.nr}.png`;
+      if (!isNative) { shareFile(blob, name); return; }
+      try { const k = await saveToPhone([{ blob, name }]); toast(`Salvestatud: ${k}/${name}`); }
+      catch (e) { toast('Salvestamine ebaõnnestus: ' + (e.message || e), 'err'); }
+    };
   }
   if ($('koik')) $('koik').onclick = () => { el.querySelectorAll('.hist .vana').forEach((d) => (d.hidden = false)); $('koik').remove(); };
   $('save').onclick = async () => {

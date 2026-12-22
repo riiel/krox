@@ -31,6 +31,14 @@ export async function shareNative(blob, name) {
   }
 }
 
+// Salvestab telefoni mällu kausta Documents/KROX-sildid (galerii ja teised äpid näevad seda)
+export async function saveToPhone(list, kaust = 'KROX-sildid') {
+  for (const { blob, name } of list) {
+    await plugin('Filesystem').writeFile({ path: `${kaust}/${name}`, data: await blobToB64(blob), directory: 'DOCUMENTS', recursive: true });
+  }
+  return `Documents/${kaust}`;
+}
+
 // Mitu faili korraga
 export async function shareNativeMany(list) {
   const uris = [];
