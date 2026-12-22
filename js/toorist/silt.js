@@ -59,8 +59,14 @@ async function joonista(t, { H = 360, varv = '#000', taust = '#fff', aar = 0, ra
   return c;
 }
 
-// Eelvaade nagu kuldne kiri mustal teibil (TZe-354)
-export const eelvaade = (t) => joonista(t, { H: 200, varv: '#d4af37', taust: '#111', aar: 34, raadius: 18 });
+// Teip: valge (must kiri valgel, TZe-251) või kuld (kuldne kiri mustal, TZe-354)
+const TKEY = 'krox.silt.teip';
+export const teip = () => { try { return localStorage.getItem(TKEY) || 'valge'; } catch { return 'valge'; } };
+export const setTeip = (v) => { try { localStorage.setItem(TKEY, v); } catch { /* */ } };
+// Eelvaade valitud teibi järgi
+export const eelvaade = (t) => (teip() === 'kuld'
+  ? joonista(t, { H: 200, varv: '#d4af37', taust: '#111', aar: 34, raadius: 18 })
+  : joonista(t, { H: 200, varv: '#000', taust: '#fff', aar: 34, raadius: 18 }));
 // Printimiseks: must valgel, ilma servadeta (P-touch äpp lisab teibi servad ise)
 export async function printPng(t) {
   const c = await joonista(t, { H: 360, varv: '#000', taust: '#fff', aar: 0 });

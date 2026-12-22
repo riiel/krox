@@ -1,6 +1,6 @@
 import { toast } from '../toast.js';
 import { shareFile, shareFiles } from '../docx.js';
-import { eelvaade, printPng } from './silt.js';
+import { eelvaade, printPng, teip, setTeip } from './silt.js';
 import { skanni } from './skann.js';
 // Tööriistad: nimekiri numbrite, seerianumbrite, piltide ja asukohtadega
 import { ico } from '../icons.js';
@@ -233,9 +233,10 @@ async function vorm(el, id) {
     </div>
     ${old ? `<h2>Silt</h2>
     <div class="card silt-card">
+      <div class="seg" id="teip" style="margin-bottom:10px"><button data-v="valge">Valge teip</button><button data-v="kuld">Kuldne mustal</button></div>
       <div id="siltEel" class="silt-eel"></div>
       <button class="btn" id="siltPrint" style="width:100%;margin-top:10px">${ico('jaga')}Saada printerisse (pilt)</button>
-      <p class="note">Pilt on must valgel – printer prindib selle teibi värviga (nt kuldne mustal TZe-354). Vali jagamisel Brotheri äpp.</p>
+      <p class="note">Printerisse läheb alati must-valge pilt – printer prindib selle teibi värviga. Vali jagamisel Brotheri äpp (P-touch Design&amp;Print 2).</p>
     </div>` : ''}
     ${old?.ajalugu?.length ? `<h2>Liikumised (${old.ajalugu.length})</h2><div class="card hist">${[...old.ajalugu].reverse().map((h, i) => `<div${i >= 8 ? ' class="vana" hidden' : ''}><span>${h.aeg.split('-').reverse().join('.')}</span> ${esc(h.koht)}</div>`).join('')}
       ${old.ajalugu.length > 8 ? `<button class="btn small" id="koik" style="margin-top:8px">Näita kõiki (${old.ajalugu.length})</button>` : ''}</div>` : ''}`;
@@ -268,7 +269,12 @@ async function vorm(el, id) {
   };
 
   if (old) {
-    eelvaade(old).then((c) => { c.style.width = '100%'; c.style.height = 'auto'; $('siltEel').append(c); });
+    const naita = () => eelvaade(old).then((c) => { c.style.width = '100%'; c.style.height = 'auto'; $('siltEel').replaceChildren(c); });
+    el.querySelectorAll('#teip button').forEach((b) => {
+      b.classList.toggle('on', b.dataset.v === teip());
+      b.onclick = () => { setTeip(b.dataset.v); el.querySelectorAll('#teip button').forEach((x) => x.classList.toggle('on', x === b)); naita(); };
+    });
+    naita();
     $('siltPrint').onclick = async () => shareFile(await printPng(old), `silt-${old.nr}.png`);
   }
   if ($('koik')) $('koik').onclick = () => { el.querySelectorAll('.hist .vana').forEach((d) => (d.hidden = false)); $('koik').remove(); };
