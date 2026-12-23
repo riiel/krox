@@ -356,19 +356,6 @@ button.icon-btn { background: none; border: 0; color: var(--muted); }
 .tag.st-loobutud { color: #ff7a7a; border-color: #5a2c2c; }
 #staatus button { font-size: .8rem; padding: 8px 4px; }
 
-/* Vaterpass */
-.vp-box { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 24px 0 18px; }
-.vp-tube { position: relative; width: 300px; height: 56px; border-radius: 28px; border: 2px solid var(--line); background: linear-gradient(#1b1a14, #0f0f0c); overflow: hidden; }
-.vp-mark { position: absolute; left: 50%; top: 6px; bottom: 6px; width: 52px; margin-left: -26px; border-left: 2px solid #555; border-right: 2px solid #555; }
-.vp-disc { position: relative; width: 220px; height: 220px; border-radius: 50%; border: 2px solid var(--line); background: radial-gradient(#1b1a14, #0f0f0c); }
-.vp-ring { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 50%; border: 2px solid #555; }
-.vp-bub { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #e9d9a8, #c4a96b 60%, #8a743f); transition: transform .08s linear; }
-.vp-tube .vp-bub { width: 44px; height: 44px; margin: -22px 0 0 -22px; }
-.vp-bub.ok { background: radial-gradient(circle at 35% 35%, #c8f5cf, #6fd17f 60%, #2f7a3b); }
-.vp-deg { font-size: 56px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
-.vp-deg.ok { color: #7fd18b; }
-.vp-sub { color: var(--muted); font-size: 15px; }
-
 /* Avalehe kalkulaatorid kolmes tulbas */
 .nav-chips.c3 { grid-template-columns: repeat(3, 1fr); }
 .nav-chips.c3 .nav-chip { padding: 9px 8px; gap: 7px; font-size: .86rem; }
@@ -442,3 +429,51 @@ button.icon-btn { background: none; border: 0; color: var(--muted); }
 .tool-photo #ph { position: relative; }
 .photo-new { position: absolute; right: 10px; bottom: 10px; display: flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 999px; border: 1px solid #444; background: rgba(15,15,15,.85); color: #fff; font: inherit; font-size: .85rem; font-weight: 600; }
 .photo-new .ico { width: 16px !important; height: 16px !important; margin: 0; }
+
+/* Loodis */
+.vp-modes button { padding: 10px 4px; }
+.vp-modes button .ico { width: 18px; height: 18px; margin: 0; }
+.vp2 { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 14px 0 6px; }
+.vp2-top { display: flex; justify-content: space-between; width: 100%; gap: 8px; min-height: 26px; }
+.vp2-asend { font-size: .82rem; color: #e2a65a; border: 1px solid #5a4425; border-radius: 999px; padding: 3px 10px; }
+.vp2-asend.kal { color: #7fd18b; border-color: #2c5a33; }
+.vp2-lukk { font-size: .82rem; color: var(--accent); border: 1px solid #4d4228; border-radius: 999px; padding: 3px 10px; }
+.vp2-deg { font-size: 76px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -1px; }
+.vp2-deg.ok { color: #7fd18b; }
+.vp2-tube { position: relative; width: min(330px, 92%); height: 58px; border-radius: 30px; border: 2px solid var(--line); background: linear-gradient(#1b1a14, #0f0f0c); overflow: hidden; }
+.vp2-tube i { position: absolute; top: 8px; bottom: 8px; width: 2px; background: #6b5d3a; }
+.vp2-tube .t1 { left: calc(50% - 30px); } .vp2-tube .t2 { left: calc(50% + 28px); }
+.vp2-tube .vp2-bub { left: 50%; top: 50%; transform: translate(-50%, -50%); width: 54px; height: 34px; margin: 0; border-radius: 18px; transition: left .08s linear; }
+.vp2-disc { position: relative; width: 220px; height: 220px; border-radius: 50%; border: 2px solid var(--line); background: radial-gradient(#1b1a14, #0f0f0c); }
+.vp2-disc .r { position: absolute; left: 50%; top: 50%; border: 1px dashed #4d4228; border-radius: 50%; transform: translate(-50%, -50%); }
+.vp2-disc .r1 { width: 60px; height: 60px; border-style: solid; border-color: #8a743f; } .vp2-disc .r2 { width: 110px; height: 110px; } .vp2-disc .r5 { width: 170px; height: 170px; } .vp2-disc .r10 { width: 210px; height: 210px; }
+.vp2-disc .lab { position: absolute; left: calc(50% + 4px); font-size: 10px; color: #8a8a8a; }
+.vp2-disc .l2 { top: calc(50% - 55px); } .vp2-disc .l5 { top: calc(50% - 85px); } .vp2-disc .l10 { top: calc(50% - 105px); }
+.vp2-disc .vp2-bub { width: 36px; height: 36px; margin: -18px 0 0 -18px; }
+.vp2-bub { position: absolute; left: 50%; top: 50%; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #f3e6b8, #d4af37 60%, #8a743f); box-shadow: 0 0 14px rgba(212,175,55,.35); transition: transform .08s linear; }
+.vp2-bub.ok { background: radial-gradient(circle at 35% 35%, #c8f5cf, #6fd17f 60%, #2f7a3b); box-shadow: 0 0 16px rgba(111,209,127,.45); }
+.vp2-dir { font-weight: 600; color: #ddd; }
+.vp2-xy { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+.vp2-xy > div, .vp2-chips > * { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; text-align: left; color: inherit; font: inherit; }
+.vp2-xy b { font-size: 1.2rem; } .vp2-xy small, .vp2-chips small { display: block; color: var(--muted); font-size: .72rem; }
+.vp2-chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; width: 100%; }
+.vp2-chips b { font-size: .95rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.vp2-chips button { border-color: #4d4228; }
+.vp2-btns { display: grid; grid-template-columns: 1.3fr .6fr .6fr 1.3fr; gap: 8px; margin-top: 10px; }
+.vp2-btns .btn { padding-left: 6px; padding-right: 6px; }
+.vp2-kal { margin-top: 10px; }
+.vp2-list { padding: 4px 0; }
+.vp2-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+.vp2-row:last-child { border-bottom: 0; }
+.vp2-row small { display: block; color: var(--muted); }
+.vp2-cam { position: relative; margin-top: 10px; border-radius: 14px; overflow: hidden; background: #000; height: 68vh; }
+.vp2-cam video, .vp2-cam canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.vp2-camdeg { position: absolute; left: 12px; top: 12px; background: rgba(0,0,0,.6); padding: 6px 10px; border-radius: 10px; font-weight: 700; }
+.vp2-cambar { position: absolute; left: 0; right: 0; bottom: 14px; display: flex; justify-content: center; }
+@media (orientation: landscape) and (max-height: 500px) {
+  body.vp-on header.top, body.vp-on #app > .back, body.vp-on #app > .page-h, body.vp-on .vp-modes { display: none; }
+  body.vp-on .vp2-tube { height: 48px; }
+  body.vp-on .vp2 { padding-top: 4px; gap: 6px; }
+  body.vp-on .vp2-deg { font-size: 54px; }
+}
+.vp2 [hidden] { display: none !important; }
