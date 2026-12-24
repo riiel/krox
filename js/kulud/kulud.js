@@ -1,3 +1,4 @@
+import { viimaneSiht } from '../native.js';
 import { toast } from '../toast.js';
 // Kulud ja tšekid: pildista -> loe automaatselt -> Merit (kinnitamist ootama) + Drive
 import { ico } from '../icons.js';
@@ -7,7 +8,7 @@ import { zoom } from '../zoom.js';
 import { scan } from './skanner.js';
 import * as paevik from '../paevik/store.js';
 import { eur } from '../util.js';
-import { shareFile } from '../docx.js';
+import { shareFile, shareFiles } from '../docx.js';
 
 const KUUD = ['jaanuar', 'veebruar', 'märts', 'aprill', 'mai', 'juuni', 'juuli', 'august', 'september', 'oktoober', 'november', 'detsember'];
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -20,8 +21,16 @@ export const siht = () => { try { return localStorage.getItem('krox.tsekid.siht'
 const SIHT = () => (siht() === 'merit' ? { nimi: 'Merit', sees: 'Meritis', kuhu: 'Meritisse' } : { nimi: 'CostPocket', sees: 'CostPocketis', kuhu: 'CostPocketisse' });
 // Varukoopiast taastatud tšekil võib pilt (veel) puududa
 const pildiUrl = (k) => (k.pilt ? URL.createObjectURL(k.pilt) : '');
-const status = (k) => k.merit === 'ok' ? `<span class="tag ok">${k.saadetud || 'Meritis'}</span>`
-  : k.merit === 'viga' ? '<span class="tag bad">saatmise viga</span>' : '<span class="tag wait">saatmata</span>';
+const status = (k) => (k.merit === 'ok' ? `<span class="tag ok">${k.saadetud || 'Meritis'}</span>`
+  : k.merit === 'viga' ? '<span class="tag bad">saatmise viga</span>' : '<span class="tag wait">saatmata</span>')
+  + (k.drive ? ' <span class="tag ok">Drive\'is</span>' : ' <span class="tag wait">Drive\'i saatmata</span>');
+// Kas jagamine läks Drive'i? Android ütleb sihtäpi; kui ei ütle, küsime
+const laksDrivei = (res) => {
+  if (res !== 'shared') return false;
+  const t = viimaneSiht();
+  if (t) return /google\.android\.apps\.docs|drive/i.test(t);
+  return confirm('Kas laadisid Drive\'i? (Märgin tšeki „Drive\'is“)');
+};
 
 // ---------- nimekiri ----------
 async function list(el) {
@@ -30,6 +39,7 @@ async function list(el) {
   const firma = items.filter((k) => k.makseviis !== 'isiklik'), oma = items.filter((k) => k.makseviis === 'isiklik');
   const sum = (a) => a.reduce((s, k) => s + db.total(k), 0);
   const saatmata = items.filter((k) => k.merit !== 'ok').length;
+  const driveta = items.filter((k) => !k.drive && k.pilt);
 
   el.innerHTML = `
     <label class="btn primary cam">${ico('kaamera')}Pildista tšekk
@@ -49,6 +59,7 @@ async function list(el) {
       <div class="line big"><span>Kokku</span><b>${eur(sum(items))}</b></div>
     </div>
     ${saatmata ? `<button class="btn" id="sendAll" style="width:100%;margin-top:10px">${ico('yles')}Saada ${SIHT().kuhu} saatmata tšekid (${saatmata})</button>` : ''}
+    ${driveta.length ? `<div class="actions" style="margin-top:8px"><button class="btn" id="driveAll" style="flex:2">${ico('jaga')}Drive'i saatmata pildid (${driveta.length})</button><button class="btn small" id="driveMark">Märgi ✓</button></div>` : ''}
     <div style="margin-top:12px">
     ${items.length ? items.map((k) => `
       <a class="entry kulu" href="#/kulud/k/${k.id}">
@@ -87,6 +98,21 @@ async function list(el) {
     list(el);
   };
   if ($('csv')) $('csv').onclick = () => shareFile(new Blob([kuluCsv(items)], { type: 'text/csv' }), `kulud-${month}.csv`);
+  if ($('driveAll')) $('driveAll').onclick = async () => {
+    const res = await shareFiles(driveta.map((k) => ({ blob: k.pilt, name: db.failinimi(k, 'jpg') })));
+    if (laksDrivei(res)) {
+      const t = paevik.iso(new Date());
+      for (const k of driveta) { k.drive = t; await db.put(k); }
+      toast(`${driveta.length} pilti märgitud Drive'is olevaks`);
+      list(el);
+    }
+  };
+  if ($('driveMark')) $('driveMark').onclick = async () => {
+    if (!confirm(`Märgin ${driveta.length} tšekki Drive'is olevaks (kui laadisid need juba ise üles)?`)) return;
+    const t = paevik.iso(new Date());
+    for (const k of driveta) { k.drive = t; await db.put(k); }
+    list(el);
+  };
 }
 
 // Kulude nimekiri Exceli jaoks (kasutab ka „Kuu lõpetamine“)
@@ -170,6 +196,7 @@ async function vorm(el, id) {
     </div>
     <div class="actions" style="margin-top:8px">
       <button class="btn" id="drive" ${imgUrl ? '' : 'disabled'}>${ico('jaga')}Pilt Drive'i</button>
+      ${imgUrl ? '<div style="flex-basis:100%;text-align:center"><button type="button" class="tag" id="driveTag" style="cursor:pointer"></button></div>' : ''}
       ${old ? '<button class="btn danger" id="del">Kustuta</button>' : ''}
     </div>
     <p class="note" id="msg">${k.merit === 'ok' ? '✓ Tšekk on saadetud (' + esc(k.saadetud || 'Meritis') + ').' : ''}</p>`;
@@ -230,7 +257,22 @@ async function vorm(el, id) {
     collect();
     const res = await shareFile(k.pilt, db.failinimi(k, 'jpg'));
     if (res === 'downloaded') $('msg').textContent = 'Pilt salvestati „Allalaaditud“ kausta.';
+    if (laksDrivei(res)) {
+      k.drive = paevik.iso(new Date());
+      if (old) await db.put(k);
+      driveTag();
+      toast('Märgitud: Drive\'is');
+    }
   };
+  const driveTag = () => {
+    const b = $('driveTag'); if (!b) return;
+    b.className = 'tag ' + (k.drive ? 'ok' : 'wait');
+    b.textContent = k.drive ? `Drive'is ✓ (${kp(k.drive)})` : 'Drive\'i saatmata – puuduta, kui on juba üleval';
+  };
+  if ($('driveTag')) {
+    driveTag();
+    $('driveTag').onclick = async () => { k.drive = k.drive ? '' : paevik.iso(new Date()); if (old) await db.put(k); driveTag(); };
+  }
   $('save').onclick = async () => {
     collect();
     if (!db.total(k)) return alert('Lisa summa');

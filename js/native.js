@@ -19,11 +19,16 @@ const blobToB64 = (blob) => new Promise((res, rej) => {
 });
 
 // Fail telefoni vahemällu ja jagamise menüü (Drive, Gmail, WhatsApp jne)
+// Viimane jagamise sihtäpp (Androidis paketi nimi, nt com.google.android.apps.docs = Drive)
+let _siht = '';
+export const viimaneSiht = () => _siht;
 export async function shareNative(blob, name) {
   const safe = name.replace(/[\/\\:*?"<>|]/g, '_');
   const { uri } = await plugin('Filesystem').writeFile({ path: safe, data: await blobToB64(blob), directory: 'CACHE' });
   try {
-    await plugin('Share').share({ title: safe, files: [uri], dialogTitle: 'Saada / salvesta' });
+    _siht = '';
+    const r = await plugin('Share').share({ title: safe, files: [uri], dialogTitle: 'Saada / salvesta' });
+    _siht = r?.activityType || '';
     return 'shared';
   } catch (e) {
     if (/cancel/i.test(String(e?.message || e))) return 'cancel';
@@ -46,7 +51,7 @@ export async function shareNativeMany(list) {
     const safe = name.replace(/[\/\\:*?"<>|]/g, '_');
     uris.push((await plugin('Filesystem').writeFile({ path: safe, data: await blobToB64(blob), directory: 'CACHE' })).uri);
   }
-  try { await plugin('Share').share({ files: uris, dialogTitle: 'Saada / prindi' }); return 'shared'; }
+  try { _siht = ''; const r = await plugin('Share').share({ files: uris, dialogTitle: 'Saada / prindi' }); _siht = r?.activityType || ''; return 'shared'; }
   catch (e) { if (/cancel/i.test(String(e?.message || e))) return 'cancel'; throw e; }
 }
 
