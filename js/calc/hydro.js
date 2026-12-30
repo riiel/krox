@@ -2,7 +2,7 @@
 import { ico } from '../icons.js';
 import { num, val, line, load, save, seg } from '../util.js';
 import { addMany } from '../ostud/store.js';
-import * as paevik from '../paevik/store.js';
+import { objektMenyy, seoMenyy, viimane } from '../objektid.js';
 
 export default {
   id: 'hydro',
@@ -53,13 +53,13 @@ export default {
       <h2>Ostunimekirja</h2>
       <div class="card">
         <label>Objekt</label>
-        <input id="o_obj" list="h_obj" value="${(paevik.objektid().slice(-1)[0] || '').replace(/"/g, '&quot;')}">
-        <datalist id="h_obj">${paevik.objektid().map((o) => `<option value="${o.replace(/"/g, '&quot;')}">`).join('')}</datalist>
+        ${objektMenyy('o_obj', viimane())}
         <button class="btn primary" id="toList" style="width:100%;margin-top:12px">${ico('ostukorv')}Lisa ostunimekirja</button>
         <p class="note" id="o_msg"></p>
       </div>
       <p class="note">Kulu vaata pakendilt (vedelmastiksil tavaliselt 0,5–1,0 kg/m² kihi kohta). Lint läheb põranda ja seina nurka ning püstnurkadesse; nurgatükid sise- ja välisnurkadesse.</p>`;
     const $ = (id) => el.querySelector('#' + id);
+    seoMenyy(el);
     const F = ['m2', 'kulu', 'kihid', 'pakk', 'krunt', 'ymber', 'vnurki', 'vk', 'sise', 'valis', 'mansett', 'trapp', 'varu'];
     let res = null;
 

@@ -1,5 +1,6 @@
 // Hinnapakkumised: read (töö / materjal), hinnad jäävad meelde, PDF eesti / soome / inglise keeles
 import { ico } from '../icons.js';
+import { objektMenyy, seoMenyy } from '../objektid.js';
 import { shareFile } from '../docx.js';
 import { api, pin } from '../kulud/store.js';
 import { pakkumisePdf, summad } from './pdf.js';
@@ -100,7 +101,7 @@ function vorm(el, id) {
           <input id="kKontakt" value="${esc(p.klient.kontakt)}" placeholder="Tel või e-post">
         </div>
         <label>Objekt</label>
-        <input id="objekt" value="${esc(p.objekt)}" placeholder="nt Vannitoa remont, Rüütli 5">
+        ${objektMenyy('objekt', p.objekt)}
         <div class="row">
           <div><label>Kuupäev</label><input id="kp" type="date" value="${p.kuupaev}"></div>
           <div><label>Kehtib (päeva)</label><input id="kehtib" inputmode="numeric" value="${esc(p.kehtib)}"></div>
@@ -159,6 +160,7 @@ function vorm(el, id) {
     el.querySelectorAll('#keel button').forEach((b) => { b.classList.toggle('on', b.dataset.v === p.keel); b.onclick = () => { p.keel = b.dataset.v; salvesta(); draw(); }; });
     const kl = { kNimi: 'nimi', kAadress: 'aadress', kKmkr: 'kmkr', kKontakt: 'kontakt' };
     Object.entries(kl).forEach(([idv, f]) => ($(idv).oninput = () => { p.klient[f] = $(idv).value; salvesta(); }));
+    seoMenyy(el);
     $('objekt').oninput = () => { p.objekt = $('objekt').value; salvesta(); };
     $('kp').onchange = () => { p.kuupaev = $('kp').value || today(); salvesta(); };
     $('kehtib').oninput = () => { p.kehtib = $('kehtib').value; salvesta(); };

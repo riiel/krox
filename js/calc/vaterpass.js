@@ -5,7 +5,7 @@ import { load, save } from '../util.js';
 import { toast } from '../toast.js';
 import { isNative, saveToPhone } from '../native.js';
 import { shareFile } from '../docx.js';
-import * as paevik from '../paevik/store.js';
+import { viimane } from '../objektid.js';
 
 const DEG = 180 / Math.PI;
 const f1 = (v) => (Math.round(v * 10) / 10).toFixed(1).replace('.', ',').replace('-0,0', '0,0');
@@ -236,7 +236,7 @@ export default {
       const markus = prompt('Märkus (nt „Köögi tööpind, vasak nurk“):', '');
       if (markus === null) return;
       const tan = Math.tan(m.t / DEG);
-      mootmised.push({ aeg: Date.now(), deg: m.t, pct: tan * 100, mm: Math.round(tan * st.L * 1000), L: st.L, asend: ASEND[m.key], markus, objekt: paevik.objektid().slice(-1)[0] || '' });
+      mootmised.push({ aeg: Date.now(), deg: m.t, pct: tan * 100, mm: Math.round(tan * st.L * 1000), L: st.L, asend: ASEND[m.key], markus, objekt: viimane() });
       save('loodis', mootmised); joonista(); toast('Mõõtmine salvestatud');
     };
 
@@ -273,7 +273,7 @@ export default {
         const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
         x.drawImage(video, 0, 0, w, h);
         joon(x, w, h, nurk());
-        const d = new Date(), obj = paevik.objektid().slice(-1)[0] || '';
+        const d = new Date(), obj = viimane();
         const rida1 = `KROX OÜ · ${d.toLocaleDateString('et-EE')} ${d.toTimeString().slice(0, 5)}`, rida2 = `Telefoni kalle ${f1(Math.abs(nurk() * DEG))}° · ${obj}`;
         const fs = Math.round(w / 40);
         x.fillStyle = 'rgba(0,0,0,.6)'; x.fillRect(0, h - fs * 3.4, w, fs * 3.4);

@@ -1,5 +1,6 @@
 import { viimaneSiht } from '../native.js';
 import { toast } from '../toast.js';
+import { objektMenyy, seoMenyy, viimane } from '../objektid.js';
 // Kulud ja tšekid: pildista -> loe automaatselt -> Merit (kinnitamist ootama) + Drive
 import { ico } from '../icons.js';
 import * as db from './store.js';
@@ -151,7 +152,7 @@ async function vorm(el, id) {
   if (!old && !pending) { location.hash = '#/kulud'; return; }
   const k = old || {
     ...pending, kuupaev: paevik.today(), myyja: '', regkood: '', kmkr: '', tsekiNr: '', kirjeldus: '', riik: 'EE',
-    objekt: paevik.objektid().slice(-1)[0] || '', makseviis: 'firma', read: [{ maar: 24, kokku: '', km: '' }], markus: '', merit: '',
+    objekt: viimane(), makseviis: 'firma', read: [{ maar: 24, kokku: '', km: '' }], markus: '', merit: '',
   };
   pending = null;
   const imgUrl = pildiUrl(k);
@@ -179,8 +180,7 @@ async function vorm(el, id) {
       </div>
       <label>Mida osteti</label><input id="kirjeldus" value="${esc(k.kirjeldus)}" placeholder="nt Plaatimisliim, krunt">
       <label>Objekt</label>
-      <input id="objekt" list="objList" value="${esc(k.objekt)}">
-      <datalist id="objList">${paevik.objektid().map((o) => `<option value="${esc(o)}">`).join('')}</datalist>
+      ${objektMenyy('objekt', k.objekt)}
     </div>
 
     <h2>Summa</h2>
@@ -202,6 +202,7 @@ async function vorm(el, id) {
     <p class="note" id="msg">${k.merit === 'ok' ? '✓ Tšekk on saadetud (' + esc(k.saadetud || 'Meritis') + ').' : ''}</p>`;
 
   const $ = (q) => el.querySelector('#' + q);
+  seoMenyy(el);
   const fields = ['myyja', 'kuupaev', 'tsekiNr', 'regkood', 'kmkr', 'kirjeldus', 'objekt'];
   const setMv = (v) => { k.makseviis = v; el.querySelectorAll('#mv button').forEach((b) => b.classList.toggle('on', b.dataset.v === v)); };
   setMv(k.makseviis);

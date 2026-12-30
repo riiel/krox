@@ -2,7 +2,7 @@
 import { num, val, line, seg, load, save } from '../util.js';
 import { ico } from '../icons.js';
 import { addMany } from '../ostud/store.js';
-import * as paevik from '../paevik/store.js';
+import { objektMenyy, seoMenyy, viimane } from '../objektid.js';
 
 const DEF = {
   varv: { kulu: '9', kihid: '2', varu: '10', purgid: '0,9; 2,7; 9', lahj: '0', nimi: 'Värv' },
@@ -63,13 +63,13 @@ export default {
       <div class="card">
         <label>Toote nimi</label><input id="o_nimi">
         <label>Objekt</label>
-        <input id="o_obj" list="v_obj" value="${(paevik.objektid().slice(-1)[0] || '').replace(/"/g, '&quot;')}">
-        <datalist id="v_obj">${paevik.objektid().map((o) => `<option value="${o.replace(/"/g, '&quot;')}">`).join('')}</datalist>
+        ${objektMenyy('o_obj', viimane())}
         <button class="btn primary" id="toList" style="width:100%;margin-top:12px">${ico('ostukorv')}Lisa ostunimekirja</button>
         <p class="note" id="o_msg"></p>
       </div>`;
 
     const $ = (id) => el.querySelector('#' + id);
+    seoMenyy(el);
     const F = ['kulu', 'kihid', 'varu', 'purgid', 'lahj'];
     let res = null;
     const HINT = {

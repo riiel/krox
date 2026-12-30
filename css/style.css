@@ -477,3 +477,9 @@ button.icon-btn { background: none; border: 0; color: var(--muted); }
   body.vp-on .vp2-deg { font-size: 54px; }
 }
 .vp2 [hidden] { display: none !important; }
+.obj-row { display: flex; align-items: center; gap: 8px; padding: 10px 10px 10px 14px; border-bottom: 1px solid var(--line); }
+.obj-row:last-child { border-bottom: 0; }
+.obj-row .nr-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.obj-row a.d { color: var(--accent); }
+.obj-row .btn { flex: none !important; width: 46px; height: 46px; padding: 0; }
+.obj-row .btn .ico { margin: 0; }

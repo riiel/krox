@@ -1,4 +1,5 @@
 import { toast } from '../toast.js';
+import { objektMenyy, seoMenyy } from '../objektid.js';
 import { shareFile, shareFiles } from '../docx.js';
 import { eelvaade, printPng, teip, setTeip } from './silt.js';
 import { skanni } from './skann.js';
@@ -210,8 +211,8 @@ async function vorm(el, id) {
     <h2>Kus on?</h2>
     <div class="koht-grid" id="ak">${Object.entries(ASUKOHT).map(([k, v]) => `<button data-v="${k}">${ico(v.ico)}<span>${v.nimi}</span></button>`).join('')}</div>
     <div id="lisaBox"><label id="lisaL"></label>
-      <input id="kohtLisa" list="kohtList" value="${esc(t.kohtLisa)}">
-      <datalist id="kohtList">${paevik.objektid().map((o) => `<option value="${esc(o)}">`).join('')}</datalist>
+      <input id="kohtLisa" value="${esc(t.kohtLisa)}">
+      ${objektMenyy('kohtObj', t.asukoht === 'objekt' ? t.kohtLisa : '')}
     </div>
 
     <h2>Andmed</h2>
@@ -252,8 +253,12 @@ async function vorm(el, id) {
   const $ = (x) => el.querySelector('#' + x);
   $('omanik').value = t.omanik;
   const LISA = { objekt: ['Mis objektil', 'nt Tamme 5'], laenatud: ['Kellele', 'nt paarimees, Jaan'], remont: ['Kus remondis', 'nt Makita hooldus Tallinn'], kadunud: ['Viimati nähtud', 'nt Kase 12, 20.11'], auto: ['Mis autos', 'valikuline'], ladu: ['Riiul / kast', 'valikuline'] };
+  seoMenyy(el);
   const setAk = (v) => {
+    // objekti nimi ei jää külge, kui tööriist läheb lattu / autosse
+    if (t.asukoht === 'objekt' && v !== 'objekt') $('kohtLisa').value = '';
     t.asukoht = v;
+    $('kohtLisa').hidden = v === 'objekt'; $('kohtObj').hidden = v !== 'objekt';
     el.querySelectorAll('#ak button').forEach((b) => b.classList.toggle('on', b.dataset.v === v));
     $('lisaL').textContent = LISA[v][0]; $('kohtLisa').placeholder = LISA[v][1];
   };
@@ -295,6 +300,7 @@ async function vorm(el, id) {
   $('save').onclick = async () => {
     const prevKoht = old ? kohtTekst(old) : '';
     ['nr', 'nimi', 'tootja', 'mudel', 'seerianr', 'ostetud', 'hind', 'markus', 'kohtLisa', 'omanik'].forEach((k) => (t[k] = $(k).value.trim()));
+    if (t.asukoht === 'objekt') t.kohtLisa = $('kohtObj').value;
     if (!t.nimi) return alert('Lisa nimetus');
     if (!t.id) t.id = Date.now().toString(36);
     if (kohtTekst(t) !== prevKoht) t.ajalugu = [...(t.ajalugu || []), { aeg: paevik.today(), koht: kohtTekst(t) }];

@@ -25,11 +25,12 @@ import kytus from './kytus/kytus.js';
 import ostud from './ostud/ostud.js';
 import toorist from './toorist/toorist.js';
 import firma from './firma.js';
+import objektid, { alusta } from './objektid.js';
 import pakkumine from './pakkumine/pakkumine.js';
 import kalender, { headerHtml, tulemas } from './kalender/kalender.js';
 
 const tools = [pind, plaadid, paigutus, langus, hydro, tasandus, parkett, varv, vaterpass, palk, tooline, km];
-const all = [paevik, kalender, ostud, toorist, kulud, kuu, pakkumine, lahetus, kytus, ...tools, seaded, firma];
+const all = [paevik, objektid, kalender, ostud, toorist, kulud, kuu, pakkumine, lahetus, kytus, ...tools, seaded, firma];
 const app = document.getElementById('app');
 
 const row = (t) => `
@@ -42,7 +43,7 @@ const chip = (t) => `<a class="nav-chip" href="#/${t.id}">${ico(t.icon, 'gold')}
 
 function home() {
   app.innerHTML = `
-    <div class="nav-list home">${[paevik, kalender, ostud, toorist, kulud, kuu, pakkumine, lahetus, kytus].map(row).join('')}</div>
+    <div class="nav-list home">${[paevik, objektid, kalender, ostud, toorist, kulud, kuu, pakkumine, lahetus, kytus].map(row).join('')}</div>
     <h2 class="home-h">Kalkulaatorid</h2>
     <div class="nav-chips c3">${tools.map(chip).join('')}</div>
     <div id="upd"></div>`;
@@ -76,6 +77,7 @@ document.getElementById('lnkBtn').innerHTML = ico('link');
 document.getElementById('lnkBtn').onclick = openLinks;
 initNative({ onBack: () => { if (zoomOpen()) { zoomClose(); return true; } const s = document.querySelector('.sheet-wrap.open'); if (s) { closeLinks(); return true; } return false; } });
 route();
+alusta();
 
 // Automaatne varukoopia (äpis): veidi pärast avamist ja iga kord, kui äpp uuesti ette tuleb
 setTimeout(() => autoBackup(), 8000);

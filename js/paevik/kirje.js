@@ -1,4 +1,5 @@
 import { toast } from '../toast.js';
+import { objektMenyy, seoMenyy, viimane } from '../objektid.js';
 // Tööpäeviku kirje vorm
 import * as db from './store.js';
 import { eur } from '../util.js';
@@ -18,7 +19,7 @@ function hoursBetween(a, b, pausMin) {
 export default function kirje(el, id, date, done) {
   const old = id && id !== 'uus' ? db.get(id) : null;
   const e = old ? structuredClone(old) : {
-    date, objekt: db.objektid().slice(-1)[0] || '', algus: '08:00', lopp: '16:30', paus: '30', tunnid: '', tunnihind: '',
+    date, objekt: viimane(), algus: '08:00', lopp: '16:30', paus: '30', tunnid: '', tunnihind: '',
     read: [], markmed: '',
   };
   if (!old) e.tunnid = hoursBetween(e.algus, e.lopp, e.paus);
@@ -30,8 +31,7 @@ export default function kirje(el, id, date, done) {
     <div class="card">
       <label>Kuupäev</label><input type="date" id="date" value="${e.date}">
       <label>Objekt</label>
-      <input id="objekt" list="objList" placeholder="nt Tamme 5 vannituba" value="${esc(e.objekt)}">
-      <datalist id="objList">${db.objektid().map((o) => `<option value="${esc(o)}">`).join('')}</datalist>
+      ${objektMenyy('objekt', e.objekt)}
     </div>
 
     <h2>Tunnid</h2>
@@ -64,6 +64,7 @@ export default function kirje(el, id, date, done) {
     </div>`;
 
   const $ = (x) => el.querySelector('#' + x);
+  seoMenyy(el);
 
   const drawRows = () => {
     $('read').innerHTML = e.read.map((r, i) => `

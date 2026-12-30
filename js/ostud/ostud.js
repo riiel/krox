@@ -1,7 +1,7 @@
 // Ostunimekiri: objektide kaupa, märgi ostetuks, jaga sõnumina
 import { ico } from '../icons.js';
 import * as st from './store.js';
-import * as paevik from '../paevik/store.js';
+import { nimed } from '../objektid.js';
 import { api, pin } from '../kulud/store.js';
 import { shareText } from '../native.js';
 
@@ -41,7 +41,7 @@ function view(el) {
   let l = d.listid.find((x) => x.id === d.aktiivne) || d.listid[0];
   d.aktiivne = l.id;
   const ostmata = l.items.filter((i) => !i.ostetud), ostetud = l.items.filter((i) => i.ostetud);
-  const objektid = [...new Set([...paevik.objektid(), ...d.listid.map((x) => x.nimi)])];
+  const listita = nimed().filter((n) => !d.listid.some((x) => x.nimi.toLowerCase() === n.toLowerCase()));
 
   const row = (i) => `
     <div class="ost${i.ostetud ? ' done' : ''}" data-id="${i.id}">
@@ -53,6 +53,7 @@ function view(el) {
   el.innerHTML = `
     <div class="list-pick">
       <select id="list">${d.listid.map((x) => `<option value="${x.id}" ${x.id === l.id ? 'selected' : ''}>${esc(x.nimi)} (${x.items.filter((i) => !i.ostetud).length})</option>`).join('')}
+        ${listita.length ? `<optgroup label="Objektid (nimekirja veel pole)">${listita.map((n) => `<option value="obj:${esc(n)}">${esc(n)}</option>`).join('')}</optgroup>` : ''}
         <option value="__uus">+ Uus nimekiri / objekt…</option></select>
     </div>
 
@@ -83,8 +84,7 @@ function view(el) {
       <button class="btn" id="nimeta">${ico('pliiats')}Nimeta ümber</button>
       ${d.listid.length > 1 ? `<button class="btn danger" id="kustuta">Kustuta nimekiri</button>` : ''}
     </div>
-    <p class="note" id="msg">Plaatide kalkulaatorist saad koguse otse siia lisada.</p>
-    <datalist id="objektid">${objektid.map((o) => `<option value="${esc(o)}">`).join('')}</datalist>`;
+    <p class="note" id="msg">Plaatide kalkulaatorist saad koguse otse siia lisada.</p>`;
 
   const $ = (q) => el.querySelector('#' + q);
   const redraw = () => { st.save(d); view(el); };
@@ -95,11 +95,12 @@ function view(el) {
 
   $('list').onchange = () => {
     if ($('list').value === '__uus') {
-      const nimi = prompt('Nimekirja või objekti nimi:', paevik.objektid().slice(-1)[0] || '');
+      const nimi = prompt('Nimekirja või objekti nimi:');
       if (nimi && nimi.trim()) { d.aktiivne = st.getList(d, nimi).id; }
       return redraw();
     }
-    d.aktiivne = $('list').value; redraw();
+    const v = $('list').value;
+    d.aktiivne = v.startsWith('obj:') ? st.getList(d, v.slice(4)).id : v; redraw();
   };
   const lisa = () => {
     const nimi = $('nimi').value.trim();
